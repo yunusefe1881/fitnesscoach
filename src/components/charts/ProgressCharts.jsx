@@ -1,0 +1,163 @@
+import { useState } from 'react';
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { CIRCUMFERENCE_FIELDS } from '../../constants.js';
+import { formatDate, formatShortDate } from '../../utils/date.js';
+
+const AXIS = { stroke: '#3a424a', tick: { fill: '#6b757f', fontSize: 12 }, tickLine: false };
+const GRID = { stroke: '#262c32', strokeDasharray: '0', vertical: false };
+
+/** Fixed color per measurement — never re-assigned when series are toggled. */
+const SERIES_COLORS = {
+  waist: '#338ced',
+  chest: '#e76624',
+  arm: '#00a888',
+  leg: '#d28e05',
+  hip: '#e24d8b',
+};
+
+function ChartTooltip({ active, payload, label, unit = '', labelFormatter = formatDate, extra }) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="chart-tooltip">
+      <div className="chart-tooltip__title">{labelFormatter(label)}</div>
+      {payload.map((p) => (
+        <div key={p.dataKey} className="chart-tooltip__row">
+          <span className="chart-legend__swatch" style={{ background: p.color || p.stroke || p.fill }} />
+          <span>{p.name}</span>
+          <strong>
+            {p.value}
+            {unit && ` ${unit}`}
+          </strong>
+        </div>
+      ))}
+      {extra && extra(payload[0].payload)}
+    </div>
+  );
+}
+
+export function WeightChart({ data, height = 260 }) {
+  const points = data.filter((d) => d.weight != null);
+  const values = points.map((d) => d.weight);
+  const min = Math.floor(Math.min(...values) - 1);
+  const max = Math.ceil(Math.max(...values) + 1);
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <AreaChart data={points} margin={{ top: 10, right: 12, bottom: 0, left: -12 }}>
+        <defs>
+          <linearGradient id="weightFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#22c55e" stopOpacity={0.28} />
+            <stop offset="100%" stopColor="#22c55e" stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <CartesianGrid {...GRID} />
+        <XAxis dataKey="date" tickFormatter={formatShortDate} {...AXIS} minTickGap={24} />
+        <YAxis domain={[min, max]} {...AXIS} axisLine={false} width={48} tickFormatter={(v) => `${v}`} />
+        <Tooltip content={<ChartTooltip unit="kg" />} cursor={{ stroke: '#333a42' }} />
+        <Area
+          type="monotone"
+          dataKey="weight"
+          name="Weight"
+          stroke="#22c55e"
+          strokeWidth={2}
+          fill="url(#weightFill)"
+          dot={{ r: 3, fill: '#22c55e', stroke: '#121518', strokeWidth: 2 }}
+          activeDot={{ r: 5, stroke: '#121518', strokeWidth: 2 }}
+          isAnimationActive={false}
+        />
+      </AreaChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function MeasurementsChart({ data, height = 280 }) {
+  const available = CIRCUMFERENCE_FIELDS.filter((f) => data.some((d) => d[f.key] != null));
+  const [hidden, setHidden] = useState(() => new Set());
+  const toggle = (key) =>
+    setHidden((prev) => {
+      const next = new Set(prev);
+      next.has(key) ? next.delete(key) : next.add(key);
+      return next;
+    });
+
+  return (
+    <div className="stack-sm">
+      <div className="chart-legend" role="group" aria-label="Toggle measurements">
+        {available.map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            className={`chart-legend__item ${hidden.has(f.key) ? 'off' : ''}`}
+            onClick={() => toggle(f.key)}
+            aria-pressed={!hidden.has(f.key)}
+          >
+            <span className="chart-legend__swatch" style={{ background: SERIES_COLORS[f.key] }} />
+            {f.label}
+          </button>
+        ))}
+      </div>
+      <ResponsiveContainer width="100%" height={height}>
+        <LineChart data={data} margin={{ top: 10, right: 12, bottom: 0, left: -12 }}>
+          <CartesianGrid {...GRID} />
+          <XAxis dataKey="date" tickFormatter={formatShortDate} {...AXIS} minTickGap={24} />
+          <YAxis {...AXIS} axisLine={false} width={48} domain={['auto', 'auto']} />
+          <Tooltip content={<ChartTooltip unit="cm" />} cursor={{ stroke: '#333a42' }} />
+          {available
+            .filter((f) => !hidden.has(f.key))
+            .map((f) => (
+              <Line
+                key={f.key}
+                type="monotone"
+                dataKey={f.key}
+                name={f.label}
+                stroke={SERIES_COLORS[f.key]}
+                strokeWidth={2}
+                dot={false}
+                activeDot={{ r: 4, stroke: '#121518', strokeWidth: 2 }}
+                connectNulls
+                isAnimationActive={false}
+              />
+            ))}
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+export function WeeklyCompletionChart({ data, height = 240 }) {
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <BarChart data={data} margin={{ top: 10, right: 12, bottom: 0, left: -12 }} barCategoryGap="28%">
+        <CartesianGrid {...GRID} />
+        <XAxis dataKey="weekStart" tickFormatter={formatShortDate} {...AXIS} />
+        <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} {...AXIS} axisLine={false} width={48} tickFormatter={(v) => `${v}%`} />
+        <Tooltip
+          cursor={{ fill: 'rgba(255,255,255,0.04)' }}
+          content={
+            <ChartTooltip
+              unit="%"
+              labelFormatter={(l) => `Week of ${formatShortDate(l)}`}
+              extra={(row) => (
+                <div className="text-xs subtle" style={{ marginTop: 4 }}>
+                  {row.completed} of {row.scheduled} workouts completed
+                </div>
+              )}
+            />
+          }
+        />
+        <Bar dataKey="rate" name="Completion" fill="#22c55e" radius={[4, 4, 0, 0]} maxBarSize={36} isAnimationActive={false} />
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
