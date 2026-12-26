@@ -1,3 +1,6 @@
+import { Link } from 'react-router-dom';
+
+/** Renders a <button>, or a router link with the same look when `to` is given. */
 export function Button({
   variant = 'primary',
   size,
@@ -8,6 +11,7 @@ export function Button({
   className = '',
   children,
   type = 'button',
+  to,
   ...props
 }) {
   const classes = [
@@ -20,10 +24,22 @@ export function Button({
   ]
     .filter(Boolean)
     .join(' ');
+  const content = (
+    <>
+      {loading ? <span className="spinner" style={{ width: 16, height: 16, borderWidth: 2 }} /> : Icon && <Icon size={18} />}
+      {!iconOnly && children}
+    </>
+  );
+  if (to) {
+    return (
+      <Link to={to} className={classes} {...props}>
+        {content}
+      </Link>
+    );
+  }
   return (
     <button type={type} className={classes} {...props} disabled={loading || props.disabled}>
-      {loading ? <span className="spinner" style={{ width: 16, height: 16, borderWidth: 2 }} /> : Icon && <Icon size={size === 'sm' ? 15 : 17} />}
-      {!iconOnly && children}
+      {content}
     </button>
   );
 }

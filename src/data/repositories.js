@@ -20,6 +20,12 @@ export const TABLES = {
   notes: 'trainer_notes',
   messages: 'messages',
   activities: 'activities',
+  setLogs: 'set_logs',
+  workoutFeedback: 'workout_feedback',
+  programTemplates: 'program_templates',
+  checkins: 'checkins',
+  habits: 'habits',
+  habitLogs: 'habit_logs',
 };
 
 export const usersRepo = new Repository(TABLES.users);
@@ -37,3 +43,9 @@ export const measurementsRepo = new Repository(TABLES.measurements);
 export const notesRepo = new Repository(TABLES.notes);
 export const messagesRepo = new Repository(TABLES.messages);
 export const activitiesRepo = new Repository(TABLES.activities);
+export const setLogsRepo = new Repository(TABLES.setLogs);
+export const workoutFeedbackRepo = new Repository(TABLES.workoutFeedback);
+export const programTemplatesRepo = new Repository(TABLES.programTemplates);
+export const checkinsRepo = new Repository(TABLES.checkins);
+export const habitsRepo = new Repository(TABLES.habits);
+export const habitLogsRepo = new Repository(TABLES.habitLogs);

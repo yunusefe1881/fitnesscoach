@@ -6,8 +6,11 @@ import {
   workoutSessionsRepo,
   studentsRepo,
   usersRepo,
+  setLogsRepo,
+  workoutFeedbackRepo,
 } from '../data/repositories.js';
 import { addDays, startOfWeekISO, toISODate, todayISO, weekDates, weekdayIndex, formatShortDate } from '../utils/date.js';
+import { getPerformances, previousSets } from './performanceService.js';
 import { percent } from '../utils/format.js';
 import { logActivity } from './activityService.js';
 
@@ -157,7 +160,14 @@ export async function getWorkoutForDate(studentId, date = todayISO(), program = 
 
   const logs = await exerciseLogsRepo.findAll({ where: { studentId, dayId: day.id, date } });
   const doneIds = new Set(logs.map((l) => l.exerciseId));
-  const exercises = day.exercises.map((e) => ({ ...e, completed: doneIds.has(e.id) }));
+  const setLogs = await setLogsRepo.findAll({ where: { studentId, dayId: day.id, date } });
+  const performances = await getPerformances(studentId);
+  const exercises = day.exercises.map((e) => ({
+    ...e,
+    completed: doneIds.has(e.id),
+    setLog: setLogs.find((l) => l.exerciseId === e.id)?.sets || [],
+    previous: previousSets(performances, e.name, date),
+  }));
   const completedCount = exercises.filter((e) => e.completed).length;
   const session = await workoutSessionsRepo.findOne({ studentId, dayId: day.id, date });
   return {
@@ -169,6 +179,7 @@ export async function getWorkoutForDate(studentId, date = todayISO(), program = 
     percent: percent(completedCount, exercises.length),
     isCompleted: Boolean(session),
     session,
+    feedback: await workoutFeedbackRepo.findOne({ studentId, dayId: day.id, date }),
   };
 }
 
@@ -291,7 +302,15 @@ export async function getWeeklyCompletionHistory(studentId, weeks = 8) {
 
 /** Previous workouts grouped by date + day, newest first. */
 export async function getWorkoutHistory(studentId, limit = 20) {
-  const logs = await exerciseLogsRepo.findAll({ where: { studentId }, orderBy: ['date', 'desc'] });
+  const setLogs = (await setLogsRepo.findAll({ where: { studentId } })).filter((l) => l.sets.some(Boolean));
+  const feedback = await workoutFeedbackRepo.findAll({ where: { studentId } });
+  const ticked = await exerciseLogsRepo.findAll({ where: { studentId }, orderBy: ['date', 'desc'] });
+  const sameEntry = (a, b) => a.date === b.date && a.exerciseId === b.exerciseId;
+  const logs = [
+    ...ticked.map((l) => ({ ...l, performed: setLogs.find((s) => sameEntry(s, l)) })),
+    // Started but not finished: only the sets that were entered.
+    ...setLogs.filter((s) => !ticked.some((l) => sameEntry(s, l))).map((s) => ({ ...s, sets: s.sets.filter(Boolean).length, reps: '', weight: 0, completedAt: s.updatedAt, performed: s })),
+  ];
   const sessions = await workoutSessionsRepo.findAll({ where: { studentId } });
   const days = await workoutDaysRepo.findAll();
   const groups = new Map();
@@ -307,6 +326,7 @@ export async function getWorkoutHistory(studentId, limit = 20) {
         completed: Boolean(session),
         totalExercises: session?.exerciseCount ?? null,
         exercises: [],
+        feedback: feedback.find((f) => f.date === log.date && f.dayId === log.dayId),
       });
     }
     groups.get(key).exercises.push(log);

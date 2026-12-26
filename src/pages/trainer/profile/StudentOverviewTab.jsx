@@ -31,7 +31,7 @@ export function StudentOverviewTab({ student, onNavigate }) {
           <Card>
             <CardHeader
               title="Bu hafta"
-              subtitle={program ? `${program.name} · ${week.completed}/${week.scheduled} antrenman tamamlandı` : 'Aktif program yok'}
+              subtitle={program ? `${program.name}, ${week.completed}/${week.scheduled} antrenman tamamlandı` : 'Aktif program yok'}
               icon={CalendarRange}
               action={program && <ProgressRing value={week.percent} size={56} stroke={6} />}
             />
@@ -62,7 +62,7 @@ export function StudentOverviewTab({ student, onNavigate }) {
           <Card>
             <CardHeader
               title="Son ölçümler"
-              subtitle={summary.latest ? `Kayıt: ${formatDate(summary.latest.date)} · ilk ölçümden bu yana değişim` : 'Henüz ölçüm yok'}
+              subtitle={summary.latest ? `Kayıt: ${formatDate(summary.latest.date)}, ilk ölçümden bu yana değişim` : 'Henüz ölçüm yok'}
               icon={Scale}
               action={<Button size="sm" variant="ghost" onClick={() => onNavigate('progress')}>Gelişimi gör</Button>}
             />

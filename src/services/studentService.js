@@ -14,6 +14,11 @@ import {
   notesRepo,
   messagesRepo,
   activitiesRepo,
+  setLogsRepo,
+  workoutFeedbackRepo,
+  checkinsRepo,
+  habitsRepo,
+  habitLogsRepo,
 } from '../data/repositories.js';
 import { ROLES } from '../constants.js';
 import { todayISO } from '../utils/date.js';
@@ -150,6 +155,7 @@ export async function deleteStudent(studentId) {
   await programsRepo.removeWhere({ studentId });
   await exerciseLogsRepo.removeWhere({ studentId });
   await workoutSessionsRepo.removeWhere({ studentId });
+  for (const repo of [setLogsRepo, workoutFeedbackRepo, checkinsRepo, habitsRepo, habitLogsRepo]) await repo.removeWhere({ studentId });
 
   const plans = await nutritionPlansRepo.findAll({ where: { studentId } });
   for (const plan of plans) {

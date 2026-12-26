@@ -61,26 +61,9 @@ export function ProgressRing({ value = 0, size = 96, stroke = 9, label, sublabel
         />
       </svg>
       <div className="ring__label">
-        <strong>{label ?? `%${pct}`}</strong>
+        <strong style={{ fontSize: Math.min(18, size * 0.25) }}>{label ?? `%${pct}`}</strong>
         {sublabel && <span>{sublabel}</span>}
       </div>
-    </div>
-  );
-}
-
-export function StatCard({ label, value, meta, icon: Icon, tone }) {
-  return (
-    <div className="card stat-card">
-      <div className="stat-card__top">
-        <span className="stat-card__label">{label}</span>
-        {Icon && (
-          <span className={`stat-card__icon ${tone ? `stat-card__icon--${tone}` : ''}`}>
-            <Icon size={18} />
-          </span>
-        )}
-      </div>
-      <div className="stat-card__value">{value}</div>
-      {meta && <div className="stat-card__meta">{meta}</div>}
     </div>
   );
 }

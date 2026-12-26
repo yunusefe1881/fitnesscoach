@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Save, KeyRound, Database, RotateCcw, Download, UserRound, Mail } from 'lucide-react';
+import { Save, KeyRound, Database, RotateCcw, Download, UserRound, Mail, LogOut, Monitor, Moon, Palette, Sun } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useQuery } from '../../hooks/useQuery.js';
 import { changePassword, updateProfile } from '../../services/authService.js';
 import { getStudentByUserId, getTrainerForStudent } from '../../services/studentService.js';
 import { exportDatabase, resetDatabase } from '../../data/database.js';
-import { Avatar, AvatarPicker, Button, Card, CardBody, CardHeader, ConfirmDialog, PageHeader, TextInput } from '../../components/ui/index.js';
+import { Avatar, AvatarPicker, Button, Card, CardBody, CardHeader, ConfirmDialog, PageHeader, Segmented, TextInput } from '../../components/ui/index.js';
+import { getThemePreference, setThemePreference } from '../../utils/theme.js';
 import { email, hasErrors, minLength, required, validate } from '../../utils/validation.js';
 
 function ProfileCard() {
@@ -49,7 +50,7 @@ function ProfileCard() {
           </div>
           <TextInput label="Ad soyad" required value={values.name} onChange={set('name')} error={errors.name} />
           <TextInput label="E-posta" required type="email" value={values.email} onChange={set('email')} error={errors.email} />
-          {user.role === 'trainer' && <TextInput className="span-2" label="Unvan / sertifika" value={values.title} onChange={set('title')} placeholder="ör. Kişisel Antrenör · NASM-CPT" />}
+          {user.role === 'trainer' && <TextInput className="span-2" label="Unvan / sertifika" value={values.title} onChange={set('title')} placeholder="ör. Kişisel Antrenör, NASM-CPT" />}
           <div className="form-actions span-2">
             <Button type="submit" icon={Save} loading={busy}>Profili kaydet</Button>
           </div>
@@ -130,6 +131,30 @@ function MyTrainerCard() {
   );
 }
 
+function AppearanceCard() {
+  const [theme, setTheme] = useState(getThemePreference);
+  const change = (next) => {
+    setThemePreference(next);
+    setTheme(next);
+  };
+  return (
+    <Card>
+      <CardHeader title="Görünüm" subtitle="Bu cihaz için geçerlidir" icon={Palette} />
+      <CardBody>
+        <Segmented
+          value={theme}
+          onChange={change}
+          options={[
+            { value: 'light', label: 'Açık', icon: Sun },
+            { value: 'dark', label: 'Koyu', icon: Moon },
+            { value: 'system', label: 'Cihaz ayarı', icon: Monitor },
+          ]}
+        />
+      </CardBody>
+    </Card>
+  );
+}
+
 function DataCard() {
   const toast = useToast();
   const navigate = useNavigate();
@@ -175,16 +200,22 @@ function DataCard() {
 }
 
 export default function SettingsPage() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
   return (
     <>
-      <PageHeader title="Ayarlar" description="Hesabınızı ve uygulama verilerini yönetin." />
+      <PageHeader title="Ayarlar" actions={<Button variant="secondary" icon={LogOut} onClick={handleLogout}>Çıkış yap</Button>} />
       <div className="grid grid-2" style={{ alignItems: 'start' }}>
         <div className="stack" style={{ gap: 20 }}>
           <ProfileCard />
           {user.role === 'student' && <MyTrainerCard />}
         </div>
         <div className="stack" style={{ gap: 20 }}>
+          <AppearanceCard />
           <PasswordCard />
           <DataCard />
         </div>

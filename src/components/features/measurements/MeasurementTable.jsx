@@ -22,7 +22,7 @@ export function MeasurementTable({ rows, onEdit, onDelete, onAdd }) {
   const newestFirst = [...rows].reverse();
   return (
     <div className="table-wrap">
-      <table className="table">
+      <table className="table table--stack">
         <thead>
           <tr>
             <th>Tarih</th>
@@ -32,7 +32,7 @@ export function MeasurementTable({ rows, onEdit, onDelete, onAdd }) {
               <th key={f.key}>{f.label} (cm)</th>
             ))}
             <th>Not</th>
-            {(onEdit || onDelete) && <th />}
+            {(onEdit || onDelete) && <th><span className="sr-only">İşlemler</span></th>}
           </tr>
         </thead>
         <tbody>
@@ -40,15 +40,15 @@ export function MeasurementTable({ rows, onEdit, onDelete, onAdd }) {
             const previous = newestFirst[i + 1];
             return (
               <tr key={row.id}>
-                <td>{formatDate(row.date)}</td>
-                <td style={{ fontWeight: 600 }}>{cell(row.weight)}</td>
-                <td>{previous ? <Delta value={row.weight - previous.weight} unit="kg" /> : <span className="subtle">Başlangıç</span>}</td>
+                <td className="cell-title">{formatDate(row.date)}</td>
+                <td data-label="Kilo (kg)" style={{ fontWeight: 650 }}>{cell(row.weight)}</td>
+                <td data-label="Değişim">{previous ? <Delta value={row.weight - previous.weight} unit="kg" /> : <span className="subtle">Başlangıç</span>}</td>
                 {CIRCUMFERENCE_FIELDS.map((f) => (
-                  <td key={f.key}>{cell(row[f.key])}</td>
+                  <td key={f.key} data-label={`${f.label} (cm)`} className={row[f.key] == null ? 'is-empty' : ''}>{cell(row[f.key])}</td>
                 ))}
-                <td className="subtle truncate" style={{ maxWidth: 200 }} title={row.note}>{row.note || '—'}</td>
+                <td data-label="Not" className={`subtle truncate cell-wide ${row.note ? '' : 'is-empty'}`} style={{ maxWidth: 200 }} title={row.note}>{row.note || '—'}</td>
                 {(onEdit || onDelete) && (
-                  <td>
+                  <td className="cell-actions">
                     <div className="row" style={{ gap: 2, justifyContent: 'flex-end' }}>
                       {onEdit && <Button variant="ghost" size="sm" iconOnly icon={Pencil} onClick={() => onEdit(row)} aria-label="Düzenle" />}
                       {onDelete && <Button variant="ghost" size="sm" iconOnly icon={Trash2} onClick={() => onDelete(row)} aria-label="Sil" />}

@@ -201,3 +201,81 @@ CREATE TABLE activities (
   updatedAt DATETIME NOT NULL,
   INDEX (trainerId, createdAt)
 );
+
+-- What the student really did. `sets` is an array with one entry per set:
+-- {"weight": 15, "reps": 12}, or null while the set is still open.
+CREATE TABLE set_logs (
+  id         VARCHAR(40) PRIMARY KEY,
+  studentId  VARCHAR(40) NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  exerciseId VARCHAR(40) NULL,
+  dayId      VARCHAR(40) NULL,
+  programId  VARCHAR(40) NULL,
+  date       DATE NOT NULL,
+  name       VARCHAR(120) NOT NULL,
+  unit       VARCHAR(40) NOT NULL,
+  sets       JSON NOT NULL,
+  createdAt  DATETIME NOT NULL,
+  updatedAt  DATETIME NOT NULL,
+  UNIQUE (studentId, exerciseId, date)
+);
+
+CREATE TABLE workout_feedback (
+  id        VARCHAR(40) PRIMARY KEY,
+  studentId VARCHAR(40) NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  dayId     VARCHAR(40) NULL,
+  dayName   VARCHAR(120) NOT NULL,
+  date      DATE NOT NULL,
+  effort    TINYINT NOT NULL,
+  note      TEXT NULL,
+  createdAt DATETIME NOT NULL,
+  updatedAt DATETIME NOT NULL,
+  UNIQUE (studentId, dayId, date)
+);
+
+CREATE TABLE program_templates (
+  id          VARCHAR(40) PRIMARY KEY,
+  trainerId   VARCHAR(40) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name        VARCHAR(120) NOT NULL,
+  description TEXT NULL,
+  days        JSON NOT NULL,
+  createdAt   DATETIME NOT NULL,
+  updatedAt   DATETIME NOT NULL
+);
+
+CREATE TABLE checkins (
+  id        VARCHAR(40) PRIMARY KEY,
+  studentId VARCHAR(40) NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  weekStart DATE NOT NULL,
+  sleep     TINYINT NOT NULL,
+  energy    TINYINT NOT NULL,
+  stress    TINYINT NOT NULL,
+  soreness  TINYINT NOT NULL,
+  note      TEXT NULL,
+  createdAt DATETIME NOT NULL,
+  updatedAt DATETIME NOT NULL,
+  UNIQUE (studentId, weekStart)
+);
+
+CREATE TABLE habits (
+  id        VARCHAR(40) PRIMARY KEY,
+  studentId VARCHAR(40) NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  label     VARCHAR(40) NOT NULL,
+  unit      VARCHAR(12) NOT NULL,
+  target    DECIMAL(9,2) NOT NULL,
+  step      DECIMAL(9,2) NOT NULL,
+  isActive  BOOLEAN NOT NULL DEFAULT TRUE,
+  createdAt DATETIME NOT NULL,
+  updatedAt DATETIME NOT NULL
+);
+
+CREATE TABLE habit_logs (
+  id        VARCHAR(40) PRIMARY KEY,
+  habitId   VARCHAR(40) NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+  studentId VARCHAR(40) NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  date      DATE NOT NULL,
+  value     DECIMAL(9,2) NOT NULL,
+  target    DECIMAL(9,2) NOT NULL,
+  createdAt DATETIME NOT NULL,
+  updatedAt DATETIME NOT NULL,
+  UNIQUE (habitId, date)
+);

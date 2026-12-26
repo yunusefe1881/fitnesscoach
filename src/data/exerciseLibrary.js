@@ -188,3 +188,10 @@ export const EXERCISE_CATEGORIES = Object.entries(LIBRARY).map(([value, { label,
 export const EXERCISE_LIBRARY = Object.entries(LIBRARY).flatMap(([category, { label, items }]) =>
   items.map(([name, slug]) => ({ name, category, categoryLabel: label, url: `${SOURCE_URL}/${category}/${slug}` })),
 );
+
+const HOW_TO = new Map(EXERCISE_LIBRARY.map((e) => [e.name.toLowerCase(), e.url]));
+
+/** MACFit how-to page for an exercise, if its name is in the library. */
+export function howToUrl(name = '') {
+  return HOW_TO.get(name.trim().toLowerCase());
+}

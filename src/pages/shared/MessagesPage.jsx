@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Check, CheckCheck, MessageSquare, Search, Send, UserRound } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -62,9 +62,7 @@ function Thread({ user, contact, onBack }) {
           <div className="text-xs subtle">{(contact.role === 'trainer' && contact.title) || ROLE_LABELS[contact.role]}</div>
         </div>
         {user.role === 'trainer' && contact.studentId && (
-          <Link to={`/trainer/students/${contact.studentId}`}>
-            <Button variant="secondary" size="sm" icon={UserRound}>Profil</Button>
-          </Link>
+          <Button to={`/trainer/students/${contact.studentId}`} variant="secondary" size="sm" icon={UserRound}>Profil</Button>
         )}
       </div>
 
@@ -140,7 +138,7 @@ export default function MessagesPage() {
 
   return (
     <>
-      <PageHeader title="Mesajlar" description={user.role === 'trainer' ? 'Öğrencilerinizle mesajlaşın.' : 'Eğitmeninizle mesajlaşın.'} />
+      <PageHeader title="Mesajlar" />
       {conversations.loading && !conversations.data ? (
         <Loader />
       ) : list.length === 0 ? (
@@ -149,7 +147,7 @@ export default function MessagesPage() {
             icon={MessageSquare}
             title="Henüz kişi yok"
             description={user.role === 'trainer' ? 'Sohbet başlatmak için bir öğrenci ekleyin.' : 'Henüz bir eğitmene bağlı değilsiniz.'}
-            action={user.role === 'trainer' && <Link to="/trainer/students"><Button>Öğrencilere git</Button></Link>}
+            action={user.role === 'trainer' && <Button to="/trainer/students">Öğrencilere git</Button>}
           />
         </Card>
       ) : (

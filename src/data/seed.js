@@ -3,7 +3,7 @@
  * look current. Runs once on first load (or when the user resets demo data).
  */
 import * as repos from './repositories.js';
-import { addDays, toISODate, todayISO, weekdayIndex } from '../utils/date.js';
+import { startOfWeekISO, addDays, toISODate, todayISO, weekdayIndex } from '../utils/date.js';
 import { formatWeight } from '../utils/format.js';
 import { generateId } from '../utils/id.js';
 
@@ -387,11 +387,13 @@ export function seedDatabase() {
           else if (!paused && roll < spec.adherence + 0.08) completedCount = Math.ceil(day.exercises.length / 2);
         }
 
+        // Demo students started lighter and built up to the current weight.
+        const weightAt = (weight) => (weight ? Math.max(2.5, round(weight * (1 - (0.25 * back) / spec.joinedDaysAgo), 2.5)) : 0);
         const baseHour = 17 + Math.floor(random() * 3);
         day.exercises.slice(0, completedCount).forEach((e, i) => {
           tables.exerciseLogs.push(stamp({
             id: generateId('elg'), studentId, exerciseId: e.id, dayId: day.dayId, programId, date: dateStr,
-            name: e.name, sets: e.sets, reps: e.reps, weight: e.weight, completedAt: atDate(dateStr, baseHour, i * 8),
+            name: e.name, sets: e.sets, reps: e.reps, weight: weightAt(e.weight), completedAt: atDate(dateStr, baseHour, i * 8),
           }, atDate(dateStr, baseHour, i * 8)));
         });
 
@@ -441,6 +443,23 @@ export function seedDatabase() {
       }
     }
 
+    // ---- Habits + weekly check-in (first demo student) ----------------------
+    if (studentIndex === 0) {
+      [['Su', 'bardak', 10, 1], ['Adım', 'adım', 8000, 1000]].forEach(([label, unit, target, step], h) => {
+        const habitId = generateId('hab');
+        tables.habits.push(stamp({ id: habitId, studentId, label, unit, target, step, isActive: true }, atDate(joinedAt, 14, h)));
+        for (let back = 6; back >= 1; back -= 1) {
+          tables.habitLogs.push(stamp({
+            id: generateId('hlg'), habitId, studentId, date: toISODate(addDays(today, -back)), value: back === 5 ? target * 0.5 : target, target,
+          }));
+        }
+      });
+      const weekStart = startOfWeekISO(addDays(today, -7));
+      tables.checkins.push(stamp({
+        id: generateId('chk'), studentId, weekStart, sleep: 2, energy: 3, stress: 4, soreness: 2, note: 'İş yoğundu, iki gece geç yattım.',
+      }, atDate(toISODate(addDays(weekStart, 6)), 20)));
+    }
+
     // ---- Private notes ------------------------------------------------------
     (NOTES[spec.name] || []).forEach((content, i) => {
       tables.notes.push(stamp({
@@ -480,6 +499,8 @@ export function seedDatabase() {
       exercises: 'exercisesRepo', exerciseLogs: 'exerciseLogsRepo', workoutSessions: 'workoutSessionsRepo',
       nutritionPlans: 'nutritionPlansRepo', meals: 'mealsRepo', mealItems: 'mealItemsRepo', mealLogs: 'mealLogsRepo',
       measurements: 'measurementsRepo', notes: 'notesRepo', messages: 'messagesRepo', activities: 'activitiesRepo',
+      setLogs: 'setLogsRepo', workoutFeedback: 'workoutFeedbackRepo', programTemplates: 'programTemplatesRepo',
+      checkins: 'checkinsRepo', habits: 'habitsRepo', habitLogs: 'habitLogsRepo',
     }[key];
     repos[repoName].replaceAll(tables[key]);
   });

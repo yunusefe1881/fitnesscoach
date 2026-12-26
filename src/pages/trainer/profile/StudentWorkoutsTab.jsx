@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Plus, Pencil, Trash2, Power, ClipboardList, CalendarRange, Copy } from 'lucide-react';
+import { Plus, Pencil, Trash2, Power, ClipboardList, CalendarRange, Copy, LayoutTemplate } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext.jsx';
 import { useToast } from '../../../context/ToastContext.jsx';
 import { useQuery } from '../../../hooks/useQuery.js';
 import { activateProgram, deleteProgram, getPrograms, getWeekOverview, getWorkoutForDate, saveProgram } from '../../../services/workoutService.js';
-import { Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, EmptyState, QueryBoundary } from '../../../components/ui/index.js';
+import { saveAsTemplate } from '../../../services/templateService.js';
+import { Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, EmptyState, Menu, QueryBoundary } from '../../../components/ui/index.js';
 import { ProgramView } from '../../../components/features/workouts/ProgramView.jsx';
 import { WeekStrip } from '../../../components/features/workouts/WeekStrip.jsx';
 import { WorkoutDay } from '../../../components/features/workouts/WorkoutDay.jsx';
@@ -57,6 +57,15 @@ export function StudentWorkoutsTab({ student }) {
     }
   };
 
+  const storeTemplate = async (program) => {
+    try {
+      const { updated } = await saveAsTemplate(user.id, program);
+      toast.success(updated ? `“${program.name}” şablonu güncellendi.` : `“${program.name}” şablon olarak kaydedildi. Yeni program eklerken kullanabilirsiniz.`);
+    } catch (err) {
+      toast.error(err);
+    }
+  };
+
   return (
     <QueryBoundary query={query}>
       {(programs) => {
@@ -68,7 +77,7 @@ export function StudentWorkoutsTab({ student }) {
                 title="Antrenman programları"
                 subtitle="Aynı anda yalnızca bir program aktif olabilir"
                 icon={ClipboardList}
-                action={<Link to={`${base}/new`}><Button size="sm" icon={Plus}>Yeni program</Button></Link>}
+                action={<Button to={`${base}/new`} size="sm" icon={Plus}>Yeni program</Button>}
               />
               <div className="card__body">
                 {programs.length ? (
@@ -81,7 +90,7 @@ export function StudentWorkoutsTab({ student }) {
                             {p.isActive ? <Badge tone="success">Aktif</Badge> : <Badge>Pasif</Badge>}
                           </div>
                           <div className="list-item__meta">
-                            Haftada {p.days.length} gün · {p.days.reduce((s, d) => s + d.exercises.length, 0)} egzersiz · güncelleme: {formatDate(p.updatedAt)}
+                            Haftada {p.days.length} gün, {p.days.reduce((s, d) => s + d.exercises.length, 0)} egzersiz, güncelleme: {formatDate(p.updatedAt)}
                           </div>
                         </div>
                         <div className="row" style={{ gap: 4 }}>
@@ -98,9 +107,14 @@ export function StudentWorkoutsTab({ student }) {
                               Etkinleştir
                             </Button>
                           )}
-                          <Link to={`${base}/${p.id}`}><Button size="sm" variant="ghost" iconOnly icon={Pencil} aria-label="Düzenle" title="Düzenle" /></Link>
-                          <Button size="sm" variant="ghost" iconOnly icon={Copy} aria-label="Kopyala" title="Kopyala" onClick={() => duplicate(p)} />
-                          <Button size="sm" variant="ghost" iconOnly icon={Trash2} aria-label="Sil" title="Sil" onClick={() => setDeleting(p)} />
+                          <Button to={`${base}/${p.id}`} size="sm" variant="secondary" icon={Pencil}>Düzenle</Button>
+                          <Menu
+                            items={[
+                              { label: 'Şablon olarak kaydet', icon: LayoutTemplate, onClick: () => storeTemplate(p) },
+                              { label: 'Kopyala', icon: Copy, onClick: () => duplicate(p) },
+                              { label: 'Programı sil', icon: Trash2, danger: true, onClick: () => setDeleting(p) },
+                            ]}
+                          />
                         </div>
                       </div>
                     ))}
@@ -111,7 +125,7 @@ export function StudentWorkoutsTab({ student }) {
                     compact
                     title="Henüz program yok"
                     description={`${student.name.split(' ')[0]} için kişisel bir antrenman programı oluşturun.`}
-                    action={<Link to={`${base}/new`}><Button size="sm" icon={Plus}>Program oluştur</Button></Link>}
+                    action={<Button to={`${base}/new`} size="sm" icon={Plus}>Program oluştur</Button>}
                   />
                 )}
               </div>
@@ -121,7 +135,7 @@ export function StudentWorkoutsTab({ student }) {
 
             {active && (
               <Card>
-                <CardHeader title={active.name} subtitle="Aktif programın ayrıntıları" icon={ClipboardList} action={<Link to={`${base}/${active.id}`}><Button size="sm" variant="secondary" icon={Pencil}>Düzenle</Button></Link>} />
+                <CardHeader title={active.name} subtitle="Aktif programın ayrıntıları" icon={ClipboardList} action={<Button to={`${base}/${active.id}`} size="sm" variant="secondary" icon={Pencil}>Düzenle</Button>} />
                 <CardBody>
                   <ProgramView program={active} />
                 </CardBody>

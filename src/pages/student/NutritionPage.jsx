@@ -70,7 +70,7 @@ export default function NutritionPage() {
   const student = useCurrentStudent();
   return (
     <>
-      <PageHeader title="Beslenme" description="Eğitmeninizin size özel hazırladığı beslenme planı." />
+      <PageHeader title="Beslenme" />
       <QueryBoundary query={student}>{(s) => s && <DailyView studentId={s.id} />}</QueryBoundary>
     </>
   );

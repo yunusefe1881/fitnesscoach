@@ -88,7 +88,7 @@ export function NotesPanel({ trainerId, studentId }) {
                         <span className="text-xs subtle row" style={{ gap: 6 }}>
                           {note.pinned && <Pin size={12} className="text-warning" />}
                           {formatDateTime(note.createdAt)}
-                          {note.updatedAt !== note.createdAt && ' · düzenlendi'}
+                          {note.updatedAt !== note.createdAt && ' (düzenlendi)'}
                         </span>
                         <div className="row" style={{ gap: 2 }}>
                           <Button

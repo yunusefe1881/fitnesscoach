@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, UserPlus, Users, LayoutGrid, List, Dumbbell, CalendarDays } from 'lucide-react';
+import { Search, UserPlus, Users, LayoutGrid, List, Dumbbell } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useQuery } from '../../hooks/useQuery.js';
 import { listStudents } from '../../services/studentService.js';
@@ -17,33 +17,14 @@ function StudentCard({ student }) {
         <div className="row">
           <Avatar name={student.name} src={student.avatar} size={48} />
           <div className="grow">
-            <div className="truncate" style={{ fontWeight: 650, fontSize: 15 }}>{student.name}</div>
+            <div className="truncate" style={{ fontWeight: 650, fontSize: 17 }}>{student.name}</div>
             <div className="text-sm subtle truncate">{student.goal || 'Hedef belirlenmemiş'}</div>
           </div>
           <StatusBadge status={student.status} />
         </div>
-        <div className="student-card__stats">
-          <div className="kv">
-            <span className="kv__label">Yaş</span>
-            <span className="kv__value">{student.age ?? '—'}</span>
-          </div>
-          <div className="kv">
-            <span className="kv__label">Boy</span>
-            <span className="kv__value">{student.height ? `${student.height} cm` : '—'}</span>
-          </div>
-          <div className="kv">
-            <span className="kv__label">Kilo</span>
-            <span className="kv__value">{formatWeight(student.currentWeight)}</span>
-          </div>
-        </div>
-        <div className="stack-sm text-sm muted" style={{ marginTop: 'auto' }}>
-          <span className="row" style={{ gap: 8 }}>
-            <Dumbbell size={14} />
-            <span className="truncate">{student.activeProgramName || 'Aktif program yok'}</span>
-          </span>
-          <span className="row" style={{ gap: 8 }}>
-            <CalendarDays size={14} /> Katılım: {formatDate(student.joinedAt)}
-          </span>
+        <div className="row text-sm muted" style={{ gap: 8 }}>
+          <Dumbbell size={16} />
+          <span className="truncate">{student.activeProgramName || 'Aktif program yok'}</span>
         </div>
       </Card>
     </Link>
@@ -74,7 +55,7 @@ function StudentTable({ students }) {
                   <div className="row" style={{ gap: 10 }}>
                     <Avatar name={s.name} src={s.avatar} size={32} />
                     <div>
-                      <div style={{ fontWeight: 600 }}>{s.name}</div>
+                      <Link to={`/trainer/students/${s.id}`} style={{ fontWeight: 600 }} onClick={(e) => e.stopPropagation()}>{s.name}</Link>
                       <div className="text-xs subtle">{s.email}</div>
                     </div>
                   </div>
@@ -110,7 +91,6 @@ export default function StudentsPage() {
     <>
       <PageHeader
         title="Öğrenciler"
-        description="Öğrencilerinizi, programlarını ve gelişimlerini yönetin."
         actions={<Button icon={UserPlus} onClick={() => setAdding(true)}>Öğrenci ekle</Button>}
       />
 
@@ -134,8 +114,8 @@ export default function StudentsPage() {
           value={view}
           onChange={setView}
           options={[
-            { value: 'grid', label: '', icon: LayoutGrid },
-            { value: 'table', label: '', icon: List },
+            { value: 'grid', label: 'Kart', icon: LayoutGrid },
+            { value: 'table', label: 'Tablo', icon: List },
           ]}
         />
       </div>

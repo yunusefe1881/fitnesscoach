@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Plus, Pencil, Trash2, Power, Apple, Utensils } from 'lucide-react';
 import { useToast } from '../../../context/ToastContext.jsx';
 import { useQuery } from '../../../hooks/useQuery.js';
@@ -27,7 +26,7 @@ export function StudentNutritionTab({ student }) {
               title="Beslenme planları"
               subtitle="Aynı anda yalnızca bir plan aktif olabilir"
               icon={Apple}
-              action={<Link to={`${base}/new`}><Button size="sm" icon={Plus}>Yeni plan</Button></Link>}
+              action={<Button to={`${base}/new`} size="sm" icon={Plus}>Yeni plan</Button>}
             />
             <div className="card__body">
               {plans.length ? (
@@ -40,8 +39,8 @@ export function StudentNutritionTab({ student }) {
                           {p.isActive ? <Badge tone="success">Aktif</Badge> : <Badge>Pasif</Badge>}
                         </div>
                         <div className="list-item__meta">
-                          {p.meals.length} öğün · {Math.round(p.totals.calories)} kcal planlandı
-                          {p.targetCalories ? ` (hedef ${p.targetCalories})` : ''} · güncelleme: {formatDate(p.updatedAt)}
+                          {p.meals.length} öğün, {Math.round(p.totals.calories)} kcal planlandı
+                          {p.targetCalories ? ` (hedef ${p.targetCalories})` : ''}, güncelleme: {formatDate(p.updatedAt)}
                         </div>
                       </div>
                       <div className="row" style={{ gap: 4 }}>
@@ -58,7 +57,7 @@ export function StudentNutritionTab({ student }) {
                             Etkinleştir
                           </Button>
                         )}
-                        <Link to={`${base}/${p.id}`}><Button size="sm" variant="ghost" iconOnly icon={Pencil} aria-label="Düzenle" /></Link>
+                        <Button to={`${base}/${p.id}`} size="sm" variant="ghost" iconOnly icon={Pencil} aria-label="Düzenle" />
                         <Button size="sm" variant="ghost" iconOnly icon={Trash2} aria-label="Sil" onClick={() => setDeleting(p)} />
                       </div>
                     </div>
@@ -70,7 +69,7 @@ export function StudentNutritionTab({ student }) {
                   compact
                   title="Henüz beslenme planı yok"
                   description="Besin, miktar ve makrolarla bir beslenme planı oluşturun."
-                  action={<Link to={`${base}/new`}><Button size="sm" icon={Plus}>Plan oluştur</Button></Link>}
+                  action={<Button to={`${base}/new`} size="sm" icon={Plus}>Plan oluştur</Button>}
                 />
               )}
             </div>

@@ -1,54 +1,65 @@
-import { Check } from 'lucide-react';
-import { formatNumber, formatRest } from '../../../utils/format.js';
+import { useState } from 'react';
+import { Check, ChevronDown } from 'lucide-react';
+import { exerciseSpec, formatSet, repsUnit } from '../../../utils/format.js';
+import { HowToLink, SetLogger } from './SetLogger.jsx';
 
-export function ExerciseSpecs({ exercise }) {
+/** The sets that were entered, or the plan when the exercise was only ticked. */
+function performedText(exercise) {
+  const sets = (exercise.setLog || exercise.performed?.sets || []).filter(Boolean);
+  const unit = exercise.performed?.unit || repsUnit(exercise.reps);
+  return sets.length ? sets.map((s) => formatSet(s, unit)).join(', ') : exerciseSpec(exercise);
+}
+
+/**
+ * One exercise. With `onToggle` the whole row is the button, so it is easy to
+ * hit mid-workout. `onSaveSet` adds the set-by-set form, open for the next exercise.
+ */
+export function ExerciseItem({ exercise, index, isNext = false, onToggle, onSaveSet, onRest }) {
+  const [openByUser, setOpenByUser] = useState(null);
+  const open = Boolean(onSaveSet) && (openByUser ?? isNext);
+  const Row = onToggle ? 'button' : 'div';
+  const rowProps = onToggle ? { type: 'button', onClick: () => onToggle(exercise), 'aria-pressed': exercise.completed } : {};
   return (
-    <div className="exercise-specs">
-      <span className="spec">
-        <span className="spec__label">Set</span>
-        <span className="spec__value">{exercise.sets}</span>
-      </span>
-      <span className="spec">
-        <span className="spec__label">Tekrar</span>
-        <span className="spec__value">{exercise.reps}</span>
-      </span>
-      <span className="spec">
-        <span className="spec__label">Ağırlık</span>
-        <span className="spec__value">{exercise.weight ? `${formatNumber(exercise.weight)} kg` : 'Vücut ağırlığı'}</span>
-      </span>
-      <span className="spec">
-        <span className="spec__label">Dinlenme</span>
-        <span className="spec__value">{formatRest(exercise.restSeconds)}</span>
-      </span>
+    <div className={`exercise-item ${exercise.completed ? 'done' : ''} ${isNext ? 'next' : ''}`}>
+      <div className="exercise-item__row">
+        <Row className="exercise-item__main" {...rowProps}>
+          <span className={`check-btn ${exercise.completed ? 'checked' : onToggle ? '' : 'check-btn--static'}`} aria-hidden>
+            {exercise.completed || onToggle ? <Check size={18} strokeWidth={3} /> : index + 1}
+          </span>
+          <span className="grow">
+            {isNext && <span className="exercise-item__next">Sıradaki</span>}
+            <span className="exercise-item__name">{exercise.name}</span>
+            <span className="exercise-item__spec">{exercise.completed ? performedText(exercise) : exerciseSpec(exercise)}</span>
+            {exercise.description && !exercise.completed && !open && <span className="exercise-item__desc">{exercise.description}</span>}
+          </span>
+        </Row>
+        {onSaveSet && (
+          <button type="button" className="sets-btn" aria-expanded={open} aria-label={`${exercise.name}: setler`} onClick={() => setOpenByUser(!open)}>
+            Setler
+            <ChevronDown size={16} aria-hidden />
+          </button>
+        )}
+      </div>
+      {open && <SetLogger exercise={exercise} onSave={onSaveSet} onRest={onRest} />}
     </div>
   );
 }
 
-export function ExerciseItem({ exercise, index, onToggle, disabled }) {
-  const interactive = Boolean(onToggle);
+/** Exercises as plain rows, for program and history details. */
+export function ExerciseSpecList({ exercises, extra, howTo = false }) {
   return (
-    <div className={`exercise-item ${exercise.completed ? 'done' : ''}`}>
-      {interactive ? (
-        <button
-          type="button"
-          className={`check-btn ${exercise.completed ? 'checked' : ''}`}
-          onClick={() => onToggle(exercise.id)}
-          disabled={disabled}
-          aria-pressed={exercise.completed}
-          aria-label={`${exercise.name}: ${exercise.completed ? 'yapılmadı' : 'yapıldı'} olarak işaretle`}
-        >
-          <Check size={16} strokeWidth={3} />
-        </button>
-      ) : (
-        <span className={`check-btn ${exercise.completed ? 'checked' : ''}`} aria-hidden>
-          {exercise.completed ? <Check size={16} strokeWidth={3} /> : <span className="text-xs subtle">{index + 1}</span>}
-        </span>
-      )}
-      <div className="grow">
-        <div className="exercise-item__name">{exercise.name}</div>
-        <ExerciseSpecs exercise={exercise} />
-        {exercise.description && <p className="exercise-item__desc">{exercise.description}</p>}
-      </div>
-    </div>
+    <ul className="spec-list">
+      {exercises.map((e) => (
+        <li key={e.id}>
+          <span className="spec-list__name">{e.name}</span>
+          <span className="muted nums">
+            {performedText(e)}
+            {extra?.(e)}
+          </span>
+          {e.description && <span className="spec-list__desc">{e.description}</span>}
+          {howTo && <HowToLink name={e.name} />}
+        </li>
+      ))}
+    </ul>
   );
 }

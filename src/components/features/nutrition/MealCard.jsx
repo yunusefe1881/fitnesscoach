@@ -1,4 +1,4 @@
-import { Check, Clock } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { mealCategoryLabel } from '../../../constants.js';
 import { formatNumber } from '../../../utils/format.js';
 
@@ -30,50 +30,41 @@ export function MacroSummary({ totals, target }) {
   );
 }
 
-export function MealCard({ meal, onToggle, disabled, collapsed = false }) {
+export function MealCard({ meal, onToggle, collapsed = false }) {
+  const Head = onToggle ? 'button' : 'div';
+  const headProps = onToggle ? { type: 'button', onClick: () => onToggle(meal.id), 'aria-pressed': Boolean(meal.completed) } : {};
   return (
     <div className={`meal-card ${meal.completed ? 'done' : ''}`}>
-      <div className="meal-card__head">
+      <Head className="meal-card__head" {...headProps}>
         {onToggle && (
-          <button
-            type="button"
-            className={`check-btn ${meal.completed ? 'checked' : ''}`}
-            onClick={() => onToggle(meal.id)}
-            disabled={disabled}
-            aria-pressed={Boolean(meal.completed)}
-            aria-label={`${mealCategoryLabel(meal.category)}: ${meal.completed ? 'yenmedi' : 'yendi'} olarak işaretle`}
-          >
-            <Check size={16} strokeWidth={3} />
-          </button>
+          <span className={`check-btn ${meal.completed ? 'checked' : ''}`} aria-hidden>
+            <Check size={18} strokeWidth={3} />
+          </span>
         )}
-        <div className="grow">
-          <div style={{ fontWeight: 600 }}>{mealCategoryLabel(meal.category)}</div>
-          <div className="text-xs subtle row" style={{ gap: 4 }}>
-            {meal.time && (
-              <>
-                <Clock size={12} /> {meal.time} ·
-              </>
-            )}
+        <span className="grow">
+          <span style={{ display: 'block', fontWeight: 650 }}>{mealCategoryLabel(meal.category)}</span>
+          <span className="text-sm muted">
+            {meal.time && `${meal.time}, `}
             {meal.items.length} besin
-          </div>
-        </div>
-        <div style={{ textAlign: 'right' }}>
-          <div className="nums" style={{ fontWeight: 650 }}>{Math.round(meal.totals.calories)} kcal</div>
-          <div className="text-xs subtle nums">
-            P {fmt(meal.totals.protein)} · K {fmt(meal.totals.carbs)} · Y {fmt(meal.totals.fat)}
-          </div>
-        </div>
-      </div>
+          </span>
+        </span>
+        <span className="nums" style={{ fontWeight: 650 }}>{Math.round(meal.totals.calories)} kcal</span>
+      </Head>
       {!collapsed && (
         <div className="meal-card__items">
           {meal.items.map((item) => (
             <div key={item.id} className="meal-item">
               <span>
-                {item.food} <span className="subtle">· {item.quantity}</span>
+                {item.food} <span className="muted">{item.quantity}</span>
               </span>
               <span className="subtle nums">{item.calories != null ? `${item.calories} kcal` : ''}</span>
             </div>
           ))}
+          <div className="meal-item muted nums">
+            <span>Protein {fmt(meal.totals.protein)}</span>
+            <span>Karbonhidrat {fmt(meal.totals.carbs)}</span>
+            <span>Yağ {fmt(meal.totals.fat)}</span>
+          </div>
         </div>
       )}
     </div>

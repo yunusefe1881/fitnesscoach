@@ -1,58 +1,71 @@
 /* ==========================================================================
-   Design tokens — dark theme (default)
+   Design tokens. Light is the base; `data-theme="dark"` on <html> switches.
+   The attribute is set by utils/theme.js (and early in index.html).
    ========================================================================== */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* Surfaces: black → charcoal */
-  --bg: #0b0d0f;
-  --surface-1: #121518;
-  --surface-2: #171b1f;
-  --surface-3: #1e2328;
-  --surface-hover: #22282e;
-  --border: #252b31;
-  --border-strong: #333a42;
+  /* Surfaces */
+  --bg: #f3f6f4;
+  --surface-1: #ffffff;
+  --surface-2: #f3f6f4;
+  --surface-3: #e3e9e5;
+  --surface-hover: #e9eeeb;
+  --border: #d8e0db;
+  --border-strong: #b9c5be;
+  --control-border: #7c8a82;
+  --overlay: rgba(12, 24, 18, 0.55);
 
   /* Text */
-  --text-1: #eef1f4;
-  --text-2: #a3acb6;
-  --text-3: #6b757f;
+  --text-1: #15211b;
+  --text-2: #43524a;
+  --text-3: #5a6961;
 
-  /* Accent: energetic green */
-  --accent: #22c55e;
-  --accent-strong: #16a34a;
-  --accent-soft: rgba(34, 197, 94, 0.12);
-  --accent-ink: #06170d;
+  /* Accent */
+  --accent: #0b7a45;
+  --accent-strong: #0b7a45;
+  --accent-hover: #086338;
+  --accent-soft: #e0f2e8;
+  --accent-border: #8cc8a8;
+  --accent-ink: #ffffff;
+
+  /* "Today" block: the one loud surface in the app, same in both themes */
+  --today-bg: #0f3d2b;
+  --today-text: #ffffff;
+  --today-muted: #bfd8cb;
+  --today-track: rgba(255, 255, 255, 0.22);
+  --today-bar: #6fdc9f;
 
   /* Status */
-  --success: #22c55e;
-  --success-soft: rgba(34, 197, 94, 0.12);
-  --warning: #f59e0b;
-  --warning-soft: rgba(245, 158, 11, 0.12);
-  --danger: #ef4444;
-  --danger-soft: rgba(239, 68, 68, 0.12);
-  --info: #38bdf8;
-  --info-soft: rgba(56, 189, 248, 0.12);
-  --orange: #f97316;
-  --orange-soft: rgba(249, 115, 22, 0.12);
+  --success: #0b7a45;
+  --success-soft: #e0f2e8;
+  --warning: #8f5200;
+  --warning-soft: #fdf0d9;
+  --danger: #b92c2c;
+  --danger-soft: #fdeaea;
+  --danger-border: #e8aeae;
+  --info: #0b628f;
+  --info-soft: #e2f1f9;
+  --orange: #b04a08;
+  --orange-soft: #fdeee3;
 
-  /* Chart palette (validated categorical, dark steps) */
-  --series-1: #338ced;
-  --series-2: #e76624;
-  --series-3: #00a888;
-  --series-4: #d28e05;
-  --series-5: #e24d8b;
-  --chart-grid: #262c32;
-  --chart-axis: #3a424a;
+  /* Chart series */
+  --series-1: #2a78d6;
+  --series-2: #d9571a;
+  --series-3: #00875f;
+  --series-4: #a86e00;
+  --series-5: #c93a78;
+  --chart-grid: #e3e9e5;
+  --chart-axis: #b9c5be;
 
   /* Shape & depth */
   --radius-sm: 8px;
-  --radius: 12px;
-  --radius-lg: 16px;
+  --radius: 10px;
+  --radius-lg: 14px;
   --radius-full: 999px;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --shadow-sm: 0 1px 2px rgba(16, 36, 26, 0.12);
+  --shadow: 0 8px 24px rgba(16, 36, 26, 0.16);
+  --shadow-lg: 0 24px 60px rgba(16, 36, 26, 0.28);
 
   /* Spacing scale */
   --space-1: 4px;
@@ -65,15 +78,84 @@
 
   /* Type */
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --fs-xs: 12px;
-  --fs-sm: 13px;
-  --fs-base: 14px;
-  --fs-md: 16px;
+  --fs-xs: 13px;
+  --fs-sm: 14px;
+  --fs-base: 16px;
+  --fs-md: 17px;
   --fs-lg: 20px;
-  --fs-xl: 26px;
-  --fs-2xl: 32px;
+  --fs-xl: 28px;
+  --fs-2xl: 30px;
+
+  /* Controls: comfortable to hit with a thumb */
+  --control: 44px;
+  --control-sm: 40px;
 
   --sidebar-width: 248px;
-  --topbar-height: 64px;
+  --topbar-height: 0px;
+  --tabbar-height: 0px;
   --transition: 160ms ease;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #161c19;
+  --surface-1: #1e2622;
+  --surface-2: #27302b;
+  --surface-3: #35413b;
+  --surface-hover: #313c36;
+  --border: #35413b;
+  --border-strong: #4c5b53;
+  --control-border: #7f9087;
+  --overlay: rgba(0, 0, 0, 0.62);
+
+  --text-1: #eef3f0;
+  --text-2: #bdc9c2;
+  --text-3: #a0aea6;
+
+  --accent: #5fce93;
+  --accent-strong: #0b7a45;
+  --accent-hover: #7adba8;
+  --accent-soft: #203d2f;
+  --accent-border: #3b7a5a;
+  --accent-ink: #08170f;
+
+  --today-bg: #14503a;
+
+  --success: #5fce93;
+  --success-soft: #203d2f;
+  --warning: #f0b455;
+  --warning-soft: #403219;
+  --danger: #ff9191;
+  --danger-soft: #452626;
+  --danger-border: #7c4444;
+  --info: #7cc6ee;
+  --info-soft: #1f3945;
+  --orange: #f7a069;
+  --orange-soft: #452d1e;
+
+  --series-1: #5b9ff0;
+  --series-2: #f07b45;
+  --series-3: #2fb68f;
+  --series-4: #d99a24;
+  --series-5: #ec6b9f;
+  --chart-grid: #35413b;
+  --chart-axis: #4c5b53;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+@media (max-width: 900px) {
+  :root {
+    --control-sm: 44px;
+    --topbar-height: 56px;
+    --tabbar-height: 64px;
+  }
+}
+@media (max-width: 640px) {
+  :root {
+    --fs-xl: 24px;
+  }
 }

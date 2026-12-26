@@ -8,7 +8,9 @@ import { getDailyNutrition } from './nutritionService.js';
 import { getMeasurementSummary } from './measurementService.js';
 import { getRecentActivities } from './activityService.js';
 import { getUnreadCount, getRecentReceived } from './messageService.js';
-import { todayISO } from '../utils/date.js';
+import { getCheckins, getStudentReports } from './checkinService.js';
+import { getHabits } from './habitService.js';
+import { startOfWeekISO, todayISO } from '../utils/date.js';
 
 export async function getTrainerDashboard(trainerId) {
   const students = await listStudents(trainerId, { sort: 'newest' });
@@ -22,6 +24,7 @@ export async function getTrainerDashboard(trainerId) {
     behind: behind.map((b) => ({ ...b, student: byId[b.student.id] })),
     recentStudents: students.slice(0, 5),
     activities: await getRecentActivities(trainerId, 8),
+    reports: await getStudentReports(trainerId),
     unreadCount: await getUnreadCount(trainerId),
     recentMessages: await getRecentReceived(trainerId, 4),
   };
@@ -37,6 +40,8 @@ export async function getStudentDashboard(userId) {
     week: await getWeekOverview(student.id, todayISO(), program),
     nutrition: await getDailyNutrition(student.id),
     measurements: await getMeasurementSummary(student.id),
+    habits: await getHabits(student.id),
+    checkin: (await getCheckins(student.id)).find((c) => c.weekStart === startOfWeekISO()),
     unreadCount: await getUnreadCount(userId),
     recentMessages: await getRecentReceived(userId, 3),
   };

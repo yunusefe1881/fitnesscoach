@@ -20,7 +20,7 @@ export function searchKey(text = '') {
 
 export function formatWeight(value, unit = 'kg') {
   if (value === null || value === undefined || value === '') return '—';
-  return `${formatNumber(value)} ${unit}`;
+  return `${formatNumber(value)}\u00a0${unit}`;
 }
 
 export function formatDelta(value, unit = '') {
@@ -44,9 +44,31 @@ export function percent(done, total) {
 }
 
 /** Stable color from a string — used for avatar backgrounds. */
-const AVATAR_COLORS = ['#16a34a', '#0ea5e9', '#f97316', '#a855f7', '#e11d48', '#14b8a6', '#eab308', '#6366f1'];
+const AVATAR_COLORS = ['#157f4a', '#0b6fa4', '#b5520a', '#7e3fb8', '#b81e48', '#0e7c70', '#8a6400', '#4a4fc4'];
 export function colorFromString(text = '') {
   let hash = 0;
   for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) | 0;
   return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+}
+
+/** Countdown style: 90 -> "1:30". */
+export function formatClock(seconds) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+/** "3 set × 12 tekrar, 15 kg". Reps may also be free text such as "30 sn". */
+export function exerciseSpec({ sets, reps, weight }) {
+  const repsText = /^[\d\s–-]+$/.test(String(reps)) ? `${reps} tekrar` : reps;
+  return `${sets} set × ${repsText}, ${weight ? formatWeight(weight) : 'vücut ağırlığı'}`;
+}
+
+/** Unit of a reps field: "45 sn" -> "sn", "8-10" -> "tekrar". */
+export function repsUnit(reps) {
+  return String(reps ?? '').match(/^\s*[\d\s–-]+\s*(\D+)$/)?.[1].trim() || 'tekrar';
+}
+
+/** One finished set: "15 kg × 12", or "45 sn" without a weight. */
+export function formatSet({ weight, reps }, unit = 'tekrar') {
+  if (!weight) return `${reps} ${unit}`;
+  return `${formatWeight(weight)} × ${reps}${unit === 'tekrar' ? '' : ` ${unit}`}`;
 }

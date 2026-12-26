@@ -3,7 +3,7 @@ import { CalendarRange, ClipboardList, History, ChevronLeft, ChevronRight } from
 import { useQuery } from '../../hooks/useQuery.js';
 import { useCurrentStudent } from '../../hooks/useCurrentStudent.js';
 import { getActiveProgram, getWeekOverview, getWorkoutForDate, getWorkoutHistory } from '../../services/workoutService.js';
-import { Button, Card, CardBody, CardHeader, PageHeader, ProgressRing, QueryBoundary, Tabs } from '../../components/ui/index.js';
+import { Button, Card, CardBody, CardHeader, PageHeader, QueryBoundary, Tabs } from '../../components/ui/index.js';
 import { WeekStrip } from '../../components/features/workouts/WeekStrip.jsx';
 import { WorkoutDay } from '../../components/features/workouts/WorkoutDay.jsx';
 import { ProgramView } from '../../components/features/workouts/ProgramView.jsx';
@@ -43,7 +43,6 @@ function WorkoutTracker({ studentId }) {
                     <Button variant="ghost" size="sm" iconOnly icon={ChevronLeft} onClick={() => shiftWeek(-1)} aria-label="Önceki hafta" />
                     <Button variant="ghost" size="sm" onClick={() => { setWeekRef(todayISO()); setDate(todayISO()); }} disabled={isCurrentWeek}>Bugün</Button>
                     <Button variant="ghost" size="sm" iconOnly icon={ChevronRight} onClick={() => shiftWeek(1)} aria-label="Sonraki hafta" />
-                    <ProgressRing value={week.percent} size={52} stroke={6} />
                   </div>
                 }
               />
@@ -52,10 +51,8 @@ function WorkoutTracker({ studentId }) {
               </CardBody>
             </Card>
           )}
-          <Card>
-            <CardBody>
-              <WorkoutDay workout={workout} studentId={studentId} interactive />
-            </CardBody>
+          <Card className="today-card">
+            <WorkoutDay workout={workout} studentId={studentId} interactive />
           </Card>
         </div>
       )}
@@ -98,7 +95,7 @@ export default function WorkoutsPage() {
   const [tab, setTab] = useState('track');
   return (
     <>
-      <PageHeader title="Antrenmanlar" description="Planınızı takip edin ve yaptığınız her egzersizi işaretleyin." />
+      <PageHeader title="Antrenmanlar" />
       <Tabs
         value={tab}
         onChange={setTab}

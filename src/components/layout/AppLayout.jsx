@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Users,
@@ -7,18 +7,19 @@ import {
   Settings,
   Dumbbell,
   Apple,
+  CalendarCheck,
   LineChart,
   LogOut,
-  Menu,
   Activity,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { RestTimerProvider } from '../../context/RestTimerContext.jsx';
 import { useQuery } from '../../hooks/useQuery.js';
 import { getUnreadCount } from '../../services/messageService.js';
 import { Avatar, Button } from '../ui/index.js';
 import { ROLE_LABELS } from '../../constants.js';
-import { formatDate } from '../../utils/date.js';
 
+/** `short` is the label used in the phone tab bar; `sidebarOnly` items are reached through the avatar there. */
 const NAV = {
   trainer: [
     { to: '/trainer', label: 'Panel', icon: LayoutDashboard, end: true },
@@ -27,12 +28,12 @@ const NAV = {
     { to: '/trainer/settings', label: 'Ayarlar', icon: Settings },
   ],
   student: [
-    { to: '/student', label: 'Panel', icon: LayoutDashboard, end: true },
-    { to: '/student/workouts', label: 'Antrenmanlar', icon: Dumbbell },
+    { to: '/student', label: 'Bugün', icon: CalendarCheck, end: true },
+    { to: '/student/workouts', label: 'Antrenmanlar', short: 'Antrenman', icon: Dumbbell },
     { to: '/student/nutrition', label: 'Beslenme', icon: Apple },
     { to: '/student/progress', label: 'Gelişim', icon: LineChart },
     { to: '/student/messages', label: 'Mesajlar', icon: MessageSquare, badge: 'unread' },
-    { to: '/student/settings', label: 'Ayarlar', icon: Settings },
+    { to: '/student/settings', label: 'Ayarlar', icon: Settings, sidebarOnly: true },
   ],
 };
 
@@ -42,10 +43,7 @@ export function Brand() {
       <span className="brand__logo">
         <Activity size={20} strokeWidth={2.6} />
       </span>
-      <span>
-        FitCoach
-        <span className="brand__sub">Eğitmen platformu</span>
-      </span>
+      FitCoach
     </div>
   );
 }
@@ -53,63 +51,78 @@ export function Brand() {
 export default function AppLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
-  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
   const unread = useQuery(() => getUnreadCount(user.id), [user.id]);
+  const items = NAV[user.role];
 
-  useEffect(() => setOpen(false), [location.pathname]);
+  // A new page starts at the top, not at the previous page's scroll position.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
 
-  return (
-    <div className="app-shell">
-      <aside className={`sidebar ${open ? 'open' : ''}`}>
-        <Brand />
-        <nav className="nav" aria-label="Ana menü">
-          <span className="nav__label">{user.role === 'trainer' ? 'Eğitmen alanı' : 'Antrenmanım'}</span>
-          {NAV[user.role].map(({ to, label, icon: Icon, end, badge }) => (
-            <NavLink key={to} to={to} end={end} className="nav-link">
-              <Icon size={18} />
-              {label}
-              {badge === 'unread' && unread.data > 0 && <span className="nav-link__badge">{unread.data}</span>}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="sidebar__user">
-          <Avatar name={user.name} src={user.avatar} size={36} />
-          <div className="grow">
-            <div className="truncate" style={{ fontWeight: 600 }}>{user.name}</div>
-            <div className="text-xs subtle">{ROLE_LABELS[user.role]}</div>
-          </div>
-          <Button variant="ghost" size="sm" iconOnly icon={LogOut} onClick={handleLogout} aria-label="Çıkış yap" title="Çıkış yap" />
-        </div>
-      </aside>
-      <div className={`sidebar-overlay ${open ? 'open' : ''}`} onClick={() => setOpen(false)} />
+  const unreadBadge = (badge) =>
+    badge === 'unread' && unread.data > 0 && (
+      <span className="nav-badge">
+        {unread.data}
+        <span className="sr-only"> okunmamış</span>
+      </span>
+    );
 
-      <div className="main">
-        <header className="topbar">
-          <Button variant="ghost" iconOnly icon={Menu} className="topbar__menu" onClick={() => setOpen(true)} aria-label="Menüyü aç" />
-          <span className="topbar__date">{formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
-          <div style={{ marginLeft: 'auto' }} className="row">
-            <Button
-              variant="ghost"
-              iconOnly
-              icon={MessageSquare}
-              onClick={() => navigate(`/${user.role}/messages`)}
-              aria-label="Mesajlar"
-              title={unread.data ? `${unread.data} okunmamış mesaj` : 'Mesajlar'}
-              style={{ position: 'relative' }}
-            />
-            <Avatar name={user.name} src={user.avatar} size={34} />
+  return (
+    <RestTimerProvider>
+      <div className="app-shell">
+        <aside className="sidebar">
+          <Brand />
+          <nav className="nav" aria-label="Ana menü">
+            {items.map(({ to, label, icon: Icon, end, badge }) => (
+              <NavLink key={to} to={to} end={end} className="nav-link">
+                <Icon size={20} />
+                {label}
+                {unreadBadge(badge)}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="sidebar__user">
+            <Avatar name={user.name} src={user.avatar} size={38} />
+            <div className="grow">
+              <div className="truncate" style={{ fontWeight: 600 }}>{user.name}</div>
+              <div className="text-xs subtle">{ROLE_LABELS[user.role]}</div>
+            </div>
+            <Button variant="ghost" size="sm" iconOnly icon={LogOut} onClick={handleLogout} aria-label="Çıkış yap" title="Çıkış yap" />
           </div>
-        </header>
-        <main className="page">
-          <Outlet />
-        </main>
+        </aside>
+
+        <div className="main">
+          <header className="topbar">
+            <Brand />
+            <Link to={`/${user.role}/settings`} className="topbar__account" aria-label="Hesap ve ayarlar">
+              <Avatar name={user.name} src={user.avatar} size={36} />
+            </Link>
+          </header>
+          <main className="page">
+            <Outlet />
+          </main>
+        </div>
+
+        <nav className="tabbar" aria-label="Ana menü">
+          {items
+            .filter((item) => !item.sidebarOnly)
+            .map(({ to, label, short, icon: Icon, end, badge }) => (
+              <NavLink key={to} to={to} end={end} className="tabbar__item">
+                <span className="tabbar__icon">
+                  <Icon size={22} />
+                  {unreadBadge(badge)}
+                </span>
+                {short || label}
+              </NavLink>
+            ))}
+        </nav>
       </div>
-    </div>
+    </RestTimerProvider>
   );
 }

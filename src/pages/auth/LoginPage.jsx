@@ -1,6 +1,6 @@
 ﻿import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { Dumbbell, GraduationCap, LogIn, UserPlus, Apple, LineChart, MessageSquare, ClipboardList, Mail, Lock } from 'lucide-react';
+import { Dumbbell, GraduationCap, LogIn, UserPlus, Apple, LineChart, MessageSquare, ClipboardList } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { Brand } from '../../components/layout/AppLayout.jsx';
@@ -9,16 +9,16 @@ import { ROLE_LABELS } from '../../constants.js';
 import { email, hasErrors, minLength, required, validate } from '../../utils/validation.js';
 
 const DEMO_ACCOUNTS = [
-  { role: 'trainer', name: 'Alex Morgan', email: 'trainer@fitcoach.app', label: 'Eğitmen · 6 öğrenci' },
-  { role: 'student', name: 'Emma Carter', email: 'emma@fitcoach.app', label: 'Öğrenci · Yağ yakma' },
-  { role: 'student', name: 'Daniel Reed', email: 'daniel@fitcoach.app', label: 'Öğrenci · Kas kazanma' },
+  { role: 'trainer', name: 'Alex Morgan', email: 'trainer@fitcoach.app', label: 'Eğitmen, 6 öğrenci' },
+  { role: 'student', name: 'Emma Carter', email: 'emma@fitcoach.app', label: 'Öğrenci, yağ yakma' },
+  { role: 'student', name: 'Daniel Reed', email: 'daniel@fitcoach.app', label: 'Öğrenci, kas kazanma' },
 ];
 
 const FEATURES = [
-  { icon: ClipboardList, title: 'Program oluşturucu', text: 'Öğrenciye özel antrenman programları' },
-  { icon: Apple, title: 'Beslenme planları', text: 'Öğünler, besinler ve makrolar' },
-  { icon: LineChart, title: 'Gelişim grafikleri', text: 'Kilo, ölçüler, programa uyum' },
-  { icon: MessageSquare, title: 'Mesajlaşma', text: 'Okundu bilgili sohbet' },
+  { icon: ClipboardList, text: 'Kişiye özel antrenman programları' },
+  { icon: Apple, text: 'Öğün öğün beslenme planı' },
+  { icon: LineChart, text: 'Kilo ve ölçü takibi' },
+  { icon: MessageSquare, text: 'Eğitmen ve öğrenci arasında mesajlaşma' },
 ];
 
 export default function LoginPage() {
@@ -80,26 +80,18 @@ export default function LoginPage() {
     <div className="auth">
       <section className="auth__hero">
         <Brand />
-        <div className="stack" style={{ gap: 20 }}>
-          <h1>
-            Daha akıllı koçluk. <br />
-            Gelişimin <em>her tekrarını</em> takip edin.
-          </h1>
-          <p className="muted" style={{ maxWidth: 480, fontSize: 16 }}>
-            Eğitmenler ve öğrencileri için tek çalışma alanı — programlar, beslenme, ölçümler ve mesajlaşma bir arada.
-          </p>
+        <div>
+          <h1>Antrenmanı planlayın, gelişimi birlikte görün.</h1>
+          <p className="auth__lead">Eğitmen programı hazırlar, öğrenci yaptığını işaretler. İkisi de aynı ekrana bakar.</p>
         </div>
-        <div className="auth__features">
-          {FEATURES.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="auth__feature">
-              <Icon size={20} />
-              <div>
-                <strong>{title}</strong>
-                {text}
-              </div>
-            </div>
+        <ul className="auth__features">
+          {FEATURES.map(({ icon: Icon, text }) => (
+            <li key={text}>
+              <Icon size={22} aria-hidden />
+              {text}
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       <section className="auth__panel">
@@ -108,7 +100,7 @@ export default function LoginPage() {
             <Brand />
           </div>
           <div>
-            <h2 style={{ fontSize: 26 }}>{mode === 'login' ? 'Giriş yap' : 'Eğitmen hesabı oluştur'}</h2>
+            <h2 style={{ fontSize: 28 }}>{mode === 'login' ? 'Giriş yap' : 'Eğitmen hesabı oluştur'}</h2>
             <p className="muted" style={{ marginTop: 4 }}>
               {mode === 'login' ? 'Devam etmek için rolünüzü seçip giriş yapın.' : 'Öğrenciler, eğitmenleri tarafından eklenir.'}
             </p>
@@ -156,8 +148,7 @@ export default function LoginPage() {
             {mode === 'login' ? 'Yeni eğitmen misiniz? ' : 'Zaten hesabınız var mı? '}
             <button
               type="button"
-              className="text-accent"
-              style={{ background: 'none', border: 0, padding: 0, fontWeight: 600 }}
+              className="auth__switch"
               onClick={() => {
                 setMode(mode === 'login' ? 'register' : 'login');
                 setErrors({});
@@ -171,19 +162,16 @@ export default function LoginPage() {
           {mode === 'login' && (
             <div className="demo-accounts">
               <div className="row-between">
-                <span className="text-sm" style={{ fontWeight: 600 }}>Demo hesaplar</span>
-                <span className="text-xs subtle row" style={{ gap: 4 }}>
-                  <Mail size={12} /> şifre <Lock size={12} /> demo123
-                </span>
+                <span style={{ fontWeight: 650 }}>Demo hesaplar</span>
+                <span className="text-sm muted">Dokunun, giriş yapılsın</span>
               </div>
               {DEMO_ACCOUNTS.map((account) => (
                 <button key={account.email} type="button" className="demo-account" onClick={() => signInWithDemo(account)} disabled={busy}>
-                  <Avatar name={account.name} size={32} />
+                  <Avatar name={account.name} size={38} />
                   <div className="grow">
                     <div style={{ fontWeight: 600 }}>{account.name}</div>
-                    <div className="text-xs subtle">{account.email}</div>
+                    <div className="text-sm muted">{account.label}</div>
                   </div>
-                  <span className="text-xs subtle">{account.label}</span>
                 </button>
               ))}
             </div>

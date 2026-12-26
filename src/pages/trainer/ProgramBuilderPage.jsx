@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Plus, Trash2, ArrowUp, ArrowDown, Save, CalendarPlus, Dumbbell, Library } from 'lucide-react';
+import { Plus, Trash2, ArrowUp, ArrowDown, Save, CalendarPlus, Dumbbell, LayoutTemplate, Library } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { getProgram, saveProgram, validateProgram } from '../../services/workoutService.js';
 import { getStudent } from '../../services/studentService.js';
 import { Button, Card, EmptyState, Field, Loader, PageHeader, SelectInput, TextArea, TextInput } from '../../components/ui/index.js';
 import { ExercisePickerModal } from '../../components/features/workouts/ExercisePickerModal.jsx';
+import { TemplateModal } from '../../components/features/workouts/TemplateModal.jsx';
 import { EXERCISE_LIBRARY } from '../../data/exerciseLibrary.js';
 import { WEEKDAYS } from '../../utils/date.js';
 import { generateId } from '../../utils/id.js';
@@ -62,6 +63,7 @@ export default function ProgramBuilderPage() {
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
   const [pickerDayKey, setPickerDayKey] = useState(null);
 
   useEffect(() => {
@@ -93,6 +95,17 @@ export default function ProgramBuilderPage() {
   const addFromLibrary = (names) => {
     updateExercises(pickerDayKey, (list) => [...list.filter((x) => x.name.trim()), ...names.map((name) => newExercise(name))]);
     setPickerDayKey(null);
+  };
+
+  const startFromTemplate = (template) => {
+    setForm((f) => ({
+      ...f,
+      name: template.name,
+      description: template.description,
+      days: template.days.map((d) => ({ ...d, key: generateId('tmp'), exercises: d.exercises.map((e) => ({ ...e, key: generateId('tmp') })) })),
+    }));
+    setTemplatesOpen(false);
+    toast.success(`“${template.name}” şablonu forma aktarıldı.`);
   };
 
   const handleSave = async (e) => {
@@ -129,6 +142,7 @@ export default function ProgramBuilderPage() {
         description={`${student.name} için kişisel program`}
         actions={
           <>
+            {!programId && <Button variant="secondary" icon={LayoutTemplate} onClick={() => setTemplatesOpen(true)}>Şablondan başla</Button>}
             <Button variant="secondary" onClick={() => navigate(backTo)}>Vazgeç</Button>
             <Button type="submit" icon={Save} loading={saving}>Programı kaydet</Button>
           </>
@@ -146,8 +160,8 @@ export default function ProgramBuilderPage() {
             placeholder="ör. 12 Haftalık Hipertrofi"
           />
           <Field label="Durum">
-            <label className="row" style={{ height: 40, gap: 10 }}>
-              <input type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} style={{ width: 18, height: 18, accentColor: 'var(--accent)' }} />
+            <label className="row" style={{ minHeight: 46, gap: 10 }}>
+              <input type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} style={{ width: 22, height: 22, accentColor: 'var(--accent)' }} />
               <span className="text-sm">Aktif program yap (mevcut programın yerini alır)</span>
             </label>
           </Field>
@@ -180,7 +194,7 @@ export default function ProgramBuilderPage() {
             />
             <TextInput label="Antrenman günü adı" value={day.name} onChange={(e) => updateDay(day.key, { name: e.target.value })} placeholder="ör. Üst Vücut A" className="grow" />
             <Button
-              variant="danger"
+              variant="ghost"
               icon={Trash2}
               disabled={form.days.length === 1}
               onClick={() => setForm((f) => ({ ...f, days: f.days.filter((d) => d.key !== day.key) }))}
@@ -190,7 +204,7 @@ export default function ProgramBuilderPage() {
           </div>
           <div className="builder-day__body">
             <span className="text-sm subtle">
-              {dayIndex + 1}. gün · {day.exercises.length} egzersiz
+              {dayIndex + 1}. gün, {day.exercises.length} egzersiz
             </span>
             {day.exercises.map((exercise, i) => (
               <ExerciseRow
@@ -233,6 +247,7 @@ export default function ProgramBuilderPage() {
         <Button type="submit" icon={Save} loading={saving}>Programı kaydet</Button>
       </div>
     </form>
+    <TemplateModal open={templatesOpen} onClose={() => setTemplatesOpen(false)} trainerId={user.id} onChoose={startFromTemplate} />
     <ExercisePickerModal
       open={Boolean(pickerDayKey)}
       onClose={() => setPickerDayKey(null)}

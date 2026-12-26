@@ -60,7 +60,7 @@ export function formatTime(value) {
 }
 
 export function formatDateTime(value) {
-  return `${formatDate(value)} · ${formatTime(value)}`;
+  return `${formatDate(value)}, ${formatTime(value)}`;
 }
 
 export function relativeTime(value) {
@@ -78,4 +78,9 @@ export function isSameDay(a, b) {
 
 export function daysBetween(a, b) {
   return Math.round((parseISODate(toISODate(b)) - parseISODate(toISODate(a))) / 86400000);
+}
+
+export function greeting(hour = new Date().getHours()) {
+  if (hour < 12) return 'Günaydın';
+  return hour < 18 ? 'İyi günler' : 'İyi akşamlar';
 }

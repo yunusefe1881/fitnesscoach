@@ -73,7 +73,7 @@ UI (pages, components)  ──>  services (business logic)  ──>  repositorie
     ├── components/
     │   ├── ui/                     Button, Card, form fields, Modal, Badge, Avatar,
     │   │                           ProgressBar/Ring, StatCard, EmptyState, Tabs…
-    │   ├── layout/AppLayout.jsx    Sidebar, topbar, mobile drawer
+    │   ├── layout/AppLayout.jsx    Sidebar (desktop), top bar + tab bar (mobile)
     │   ├── charts/                 Weight, measurements and weekly completion charts
     │   └── features/               Reusable feature blocks (workouts, nutrition,
     │                               measurements, progress, notes, students)
@@ -113,6 +113,8 @@ UI (pages, components)  ──>  services (business logic)  ──>  repositorie
   - reorder and remove exercises
   - exercise-name suggestions
 - Program list per student: activate, edit, duplicate and delete. Only one program is active at a time.
+- Program templates: save any program as a template and start a new program from it, for any student
+- Student reports: workout feedback and weekly check-ins from the last 7 days on the dashboard
 - Day-by-day view of which exercises the student completed this week
 - Nutrition plan builder:
   - the six meal categories, each with a time
@@ -132,10 +134,16 @@ UI (pages, components)  ──>  services (business logic)  ──>  repositorie
   - browse weeks and days
   - each exercise shows sets, reps, weight, rest and coaching cues
   - tick exercises; the workout auto-completes when all are done (untick to undo)
+  - enter weight and reps per set, next to the numbers from last time; the exercise is ticked when all sets are in
+  - new personal records are announced
+  - leave feedback after the workout (difficulty and a note)
+  - how-to link to the MACFit page for exercises in the library
   - progress ring and bar
 - "My program" view and workout history (the exercises, sets, reps and weights actually done)
 - Nutrition: daily meal checklist with day navigation, calories and macros eaten, and trainer guidelines
 - Progress: log body weight, waist, chest, arm, leg and hip; edit and delete entries; chronological history table
+- Exercise records and a best-set chart per exercise. Exercises that were only ticked count with their planned values.
+- Weekly check-in (sleep, energy, stress, soreness) and daily habits with targets and streaks
 
 **Charts (update automatically when data is added)**
 - Body weight over time
@@ -150,8 +158,9 @@ UI (pages, components)  ──>  services (business logic)  ──>  repositorie
 - Opens directly from a student profile
 
 **General**
-- Dark theme with a green accent (orange for nutrition and warnings)
-- Card-based, responsive layout: sidebar collapses to a drawer on mobile, modals become bottom sheets, and the chat becomes a single pane
+- Light and dark themes: follows the device by default, can be fixed in Settings (`utils/theme.js`, tokens in `styles/tokens.css`)
+- Rest timer that keeps running while the student switches pages (`context/RestTimerContext.jsx`)
+- Card-based, responsive layout: sidebar becomes a bottom tab bar on mobile, modals become bottom sheets, and the chat becomes a single pane
 - Form validation, toasts, confirmation dialogs, empty states and loaders
 - Data export (JSON) and demo data reset
 

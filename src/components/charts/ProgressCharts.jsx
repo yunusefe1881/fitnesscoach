@@ -16,16 +16,16 @@ import { CIRCUMFERENCE_FIELDS } from '../../constants.js';
 import { formatDate, formatShortDate } from '../../utils/date.js';
 import { formatNumber } from '../../utils/format.js';
 
-const AXIS = { stroke: '#3a424a', tick: { fill: '#6b757f', fontSize: 12 }, tickLine: false };
-const GRID = { stroke: '#262c32', strokeDasharray: '0', vertical: false };
+const AXIS = { stroke: 'var(--chart-axis)', tick: { fill: 'var(--text-3)', fontSize: 13 }, tickLine: false };
+const GRID = { stroke: 'var(--chart-grid)', strokeDasharray: '0', vertical: false };
 
 /** Fixed color per measurement — never re-assigned when series are toggled. */
 const SERIES_COLORS = {
-  waist: '#338ced',
-  chest: '#e76624',
-  arm: '#00a888',
-  leg: '#d28e05',
-  hip: '#e24d8b',
+  waist: 'var(--series-1)',
+  chest: 'var(--series-2)',
+  arm: 'var(--series-3)',
+  leg: 'var(--series-4)',
+  hip: 'var(--series-5)',
 };
 
 function ChartTooltip({ active, payload, label, unit = '', labelFormatter = formatDate, extra }) {
@@ -58,26 +58,41 @@ export function WeightChart({ data, height = 260 }) {
       <AreaChart data={points} margin={{ top: 10, right: 12, bottom: 0, left: -12 }}>
         <defs>
           <linearGradient id="weightFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#22c55e" stopOpacity={0.28} />
-            <stop offset="100%" stopColor="#22c55e" stopOpacity={0} />
+            <stop offset="0%" stopColor="var(--accent)" stopOpacity={0.28} />
+            <stop offset="100%" stopColor="var(--accent)" stopOpacity={0} />
           </linearGradient>
         </defs>
         <CartesianGrid {...GRID} />
         <XAxis dataKey="date" tickFormatter={formatShortDate} {...AXIS} minTickGap={24} />
         <YAxis domain={[min, max]} {...AXIS} axisLine={false} width={48} tickFormatter={(v) => `${v}`} />
-        <Tooltip content={<ChartTooltip unit="kg" />} cursor={{ stroke: '#333a42' }} />
+        <Tooltip content={<ChartTooltip unit="kg" />} cursor={{ stroke: 'var(--border-strong)' }} />
         <Area
           type="monotone"
           dataKey="weight"
           name="Kilo"
-          stroke="#22c55e"
+          stroke="var(--accent)"
           strokeWidth={2}
           fill="url(#weightFill)"
-          dot={{ r: 3, fill: '#22c55e', stroke: '#121518', strokeWidth: 2 }}
-          activeDot={{ r: 5, stroke: '#121518', strokeWidth: 2 }}
+          dot={{ r: 3, fill: 'var(--accent)', stroke: 'var(--surface-1)', strokeWidth: 2 }}
+          activeDot={{ r: 5, stroke: 'var(--surface-1)', strokeWidth: 2 }}
           isAnimationActive={false}
         />
       </AreaChart>
+    </ResponsiveContainer>
+  );
+}
+
+/** Best set per training day for one exercise. */
+export function ExerciseChart({ data, dataKey, unit, height = 240 }) {
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <LineChart data={data} margin={{ top: 10, right: 12, bottom: 0, left: -12 }}>
+        <CartesianGrid {...GRID} />
+        <XAxis dataKey="date" tickFormatter={formatShortDate} {...AXIS} minTickGap={24} />
+        <YAxis {...AXIS} axisLine={false} width={52} domain={['auto', 'auto']} tickFormatter={formatNumber} />
+        <Tooltip content={<ChartTooltip unit={unit} />} cursor={{ stroke: 'var(--border-strong)' }} />
+        <Line type="monotone" dataKey={dataKey} name="En iyi set" stroke="var(--accent)" strokeWidth={2} dot={{ r: 3, fill: 'var(--accent)', strokeWidth: 0 }} activeDot={{ r: 5, stroke: 'var(--surface-1)', strokeWidth: 2 }} isAnimationActive={false} />
+      </LineChart>
     </ResponsiveContainer>
   );
 }
@@ -113,7 +128,7 @@ export function MeasurementsChart({ data, height = 280 }) {
           <CartesianGrid {...GRID} />
           <XAxis dataKey="date" tickFormatter={formatShortDate} {...AXIS} minTickGap={24} />
           <YAxis {...AXIS} axisLine={false} width={48} domain={['auto', 'auto']} />
-          <Tooltip content={<ChartTooltip unit="cm" />} cursor={{ stroke: '#333a42' }} />
+          <Tooltip content={<ChartTooltip unit="cm" />} cursor={{ stroke: 'var(--border-strong)' }} />
           {available
             .filter((f) => !hidden.has(f.key))
             .map((f) => (
@@ -125,7 +140,7 @@ export function MeasurementsChart({ data, height = 280 }) {
                 stroke={SERIES_COLORS[f.key]}
                 strokeWidth={2}
                 dot={false}
-                activeDot={{ r: 4, stroke: '#121518', strokeWidth: 2 }}
+                activeDot={{ r: 4, stroke: 'var(--surface-1)', strokeWidth: 2 }}
                 connectNulls
                 isAnimationActive={false}
               />
@@ -144,7 +159,7 @@ export function WeeklyCompletionChart({ data, height = 240 }) {
         <XAxis dataKey="weekStart" tickFormatter={formatShortDate} {...AXIS} />
         <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} {...AXIS} axisLine={false} width={48} tickFormatter={(v) => `%${v}`} />
         <Tooltip
-          cursor={{ fill: 'rgba(255,255,255,0.04)' }}
+          cursor={{ fill: 'var(--surface-2)' }}
           content={
             <ChartTooltip
               unit="%"
@@ -157,7 +172,7 @@ export function WeeklyCompletionChart({ data, height = 240 }) {
             />
           }
         />
-        <Bar dataKey="rate" name="Tamamlama" fill="#22c55e" radius={[4, 4, 0, 0]} maxBarSize={36} isAnimationActive={false} />
+        <Bar dataKey="rate" name="Tamamlama" fill="var(--accent)" radius={[4, 4, 0, 0]} maxBarSize={36} isAnimationActive={false} />
       </BarChart>
     </ResponsiveContainer>
   );

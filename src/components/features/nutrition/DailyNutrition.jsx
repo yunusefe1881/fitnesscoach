@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef } from 'react';
 import { Apple } from 'lucide-react';
 import { useToast } from '../../../context/ToastContext.jsx';
 import { toggleMeal } from '../../../services/nutritionService.js';
@@ -8,7 +8,7 @@ import { MacroSummary, MealCard } from './MealCard.jsx';
 /** Daily meal checklist. Interactive for students, read-only otherwise. */
 export function DailyNutrition({ nutrition, studentId, interactive = false, compact = false }) {
   const toast = useToast();
-  const [busy, setBusy] = useState(false);
+  const saving = useRef(false);
 
   if (!nutrition?.plan) {
     return (
@@ -22,14 +22,15 @@ export function DailyNutrition({ nutrition, studentId, interactive = false, comp
   }
 
   const handleToggle = async (mealId) => {
-    setBusy(true);
+    if (saving.current) return;
+    saving.current = true;
     try {
       const done = await toggleMeal(studentId, mealId, nutrition.date);
       if (done && nutrition.completedCount + 1 === nutrition.total) toast.success('Günün tüm öğünleri tamamlandı — tebrikler!');
     } catch (err) {
       toast.error(err);
     } finally {
-      setBusy(false);
+      saving.current = false;
     }
   };
 
@@ -38,17 +39,20 @@ export function DailyNutrition({ nutrition, studentId, interactive = false, comp
     <div className="stack">
       <div className="stack-sm">
         <div className="row-between">
-          <span className="text-sm muted">
-            {nutrition.completedCount}/{nutrition.total} öğün · {plan.name}
+          <span style={{ fontWeight: 650 }}>
+            {nutrition.completedCount}/{nutrition.total} öğün
           </span>
-          <span className="text-sm nums" style={{ fontWeight: 600 }}>%{nutrition.percent}</span>
+          <span className="text-sm muted nums">
+            {Math.round(nutrition.consumed.calories)}
+            {plan.targetCalories ? ` / ${plan.targetCalories}` : ''} kcal
+          </span>
         </div>
-        <ProgressBar value={nutrition.percent} size="sm" tone="orange" label="Tamamlanan öğünler" />
+        <ProgressBar value={nutrition.percent} tone="orange" label="Tamamlanan öğünler" />
       </div>
       {!compact && (
-        <div className="note">
-          <div className="text-xs subtle" style={{ marginBottom: 6 }}>Gün içinde tüketilen</div>
-          <MacroSummary totals={nutrition.consumed} target={plan.targetCalories} />
+        <div className="stack-sm">
+          <span className="text-sm muted">Şu ana kadar yenen</span>
+          <MacroSummary totals={nutrition.consumed} />
         </div>
       )}
       <div className="stack-sm">
@@ -58,7 +62,6 @@ export function DailyNutrition({ nutrition, studentId, interactive = false, comp
             meal={meal}
             collapsed={compact}
             onToggle={interactive ? handleToggle : undefined}
-            disabled={busy}
           />
         ))}
       </div>

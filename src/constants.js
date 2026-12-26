@@ -38,3 +38,22 @@ export const MEASUREMENT_FIELDS = [
 ];
 
 export const CIRCUMFERENCE_FIELDS = MEASUREMENT_FIELDS.filter((f) => f.key !== 'weight');
+
+/** Answers after a workout; the stored value is the position, starting at 1. */
+export const EFFORT_OPTIONS = ['Çok kolay', 'Kolay', 'Orta', 'Zor', 'Çok zor'];
+export const effortLabel = (value) => EFFORT_OPTIONS[value - 1] || '—';
+
+/** Weekly check-in questions, answered from 1 to 5. */
+const QUALITY = ['Çok kötü', 'Kötü', 'Orta', 'İyi', 'Çok iyi'];
+export const CHECKIN_FIELDS = [
+  { key: 'sleep', label: 'Uyku', question: 'Bu hafta nasıl uyudunuz?', options: QUALITY, highIsGood: true },
+  { key: 'energy', label: 'Enerji', question: 'Enerjiniz nasıldı?', options: QUALITY, highIsGood: true },
+  { key: 'stress', label: 'Stres', question: 'Ne kadar stresliydiniz?', options: ['Hiç', 'Az', 'Orta', 'Çok', 'Aşırı'], highIsGood: false },
+  { key: 'soreness', label: 'Ağrı', question: 'Ağrı veya sakatlık hissettiniz mi?', options: ['Hiç', 'Az', 'Orta', 'Çok', 'Aşırı'], highIsGood: false },
+];
+
+export const HABIT_PRESETS = [
+  { label: 'Su', unit: 'bardak', target: 10, step: 1 },
+  { label: 'Adım', unit: 'adım', target: 8000, step: 1000 },
+  { label: 'Uyku', unit: 'saat', target: 8, step: 0.5 },
+];

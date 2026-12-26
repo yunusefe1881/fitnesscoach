@@ -215,10 +215,10 @@ export default function NutritionBuilderPage() {
                 {(id) => <input id={id} type="time" className="input" value={meal.time} onChange={(e) => updateMeal(meal.key, (m) => ({ ...m, time: e.target.value }))} />}
               </Field>
               <div className="text-sm muted nums" style={{ paddingBottom: 10 }}>
-                {Math.round(totals.calories)} kcal · P {formatNumber(totals.protein)} · K {formatNumber(totals.carbs)} · Y {formatNumber(totals.fat)}
+                {Math.round(totals.calories)} kcal, protein {formatNumber(totals.protein)} g, karbonhidrat {formatNumber(totals.carbs)} g, yağ {formatNumber(totals.fat)} g
               </div>
               <Button
-                variant="danger"
+                variant="ghost"
                 icon={Trash2}
                 disabled={form.meals.length === 1}
                 onClick={() => setForm((f) => ({ ...f, meals: f.meals.filter((m) => m.key !== meal.key) }))}

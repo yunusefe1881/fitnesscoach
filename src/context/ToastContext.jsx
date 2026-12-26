@@ -12,7 +12,7 @@ export function ToastProvider({ children }) {
   const push = useCallback(
     (type, message) => {
       const id = Math.random().toString(36).slice(2);
-      setToasts((list) => [...list.slice(-3), { id, type, message }]);
+      setToasts((list) => [...list.slice(-1), { id, type, message }]);
       setTimeout(() => dismiss(id), type === 'error' ? 5000 : 3200);
     },
     [dismiss],
