@@ -11,8 +11,8 @@ export async function getNotes(trainerId, studentId) {
 
 function cleanContent(content) {
   const text = (content || '').trim();
-  if (!text) throw new Error('Note cannot be empty.');
-  if (text.length > 2000) throw new Error('Note is too long (max 2000 characters).');
+  if (!text) throw new Error('Not boş olamaz.');
+  if (text.length > 2000) throw new Error('Not çok uzun (en fazla 2000 karakter).');
   return text;
 }
 
@@ -22,7 +22,7 @@ export async function addNote(trainerId, studentId, content) {
 
 async function ownNote(trainerId, noteId) {
   const note = await notesRepo.findById(noteId);
-  if (!note || note.trainerId !== trainerId) throw new Error('Note not found.');
+  if (!note || note.trainerId !== trainerId) throw new Error('Not bulunamadı.');
   return note;
 }
 

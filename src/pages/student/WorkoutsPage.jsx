@@ -35,14 +35,14 @@ function WorkoutTracker({ studentId }) {
           {program && (
             <Card>
               <CardHeader
-                title={isCurrentWeek ? 'This week' : `Week of ${formatShortDate(dates[0])}`}
-                subtitle={`${week.completed} of ${week.scheduled} workouts completed`}
+                title={isCurrentWeek ? 'Bu hafta' : `${formatShortDate(dates[0])} haftası`}
+                subtitle={`${week.completed}/${week.scheduled} antrenman tamamlandı`}
                 icon={CalendarRange}
                 action={
                   <div className="row" style={{ gap: 4 }}>
-                    <Button variant="ghost" size="sm" iconOnly icon={ChevronLeft} onClick={() => shiftWeek(-1)} aria-label="Previous week" />
-                    <Button variant="ghost" size="sm" onClick={() => { setWeekRef(todayISO()); setDate(todayISO()); }} disabled={isCurrentWeek}>Today</Button>
-                    <Button variant="ghost" size="sm" iconOnly icon={ChevronRight} onClick={() => shiftWeek(1)} aria-label="Next week" />
+                    <Button variant="ghost" size="sm" iconOnly icon={ChevronLeft} onClick={() => shiftWeek(-1)} aria-label="Önceki hafta" />
+                    <Button variant="ghost" size="sm" onClick={() => { setWeekRef(todayISO()); setDate(todayISO()); }} disabled={isCurrentWeek}>Bugün</Button>
+                    <Button variant="ghost" size="sm" iconOnly icon={ChevronRight} onClick={() => shiftWeek(1)} aria-label="Sonraki hafta" />
                     <ProgressRing value={week.percent} size={52} stroke={6} />
                   </div>
                 }
@@ -69,7 +69,7 @@ function ProgramTab({ studentId }) {
     <QueryBoundary query={query}>
       {(program) => (
         <Card>
-          <CardHeader title={program ? program.name : 'No active program'} subtitle={program ? `${program.days.length} workout days per week` : 'Your trainer has not assigned a program yet.'} icon={ClipboardList} />
+          <CardHeader title={program ? program.name : 'Aktif program yok'} subtitle={program ? `Haftada ${program.days.length} antrenman günü` : 'Eğitmeniniz henüz bir program atamadı.'} icon={ClipboardList} />
           {program && (
             <CardBody>
               <ProgramView program={program} />
@@ -85,7 +85,7 @@ function HistoryTab({ studentId }) {
   const query = useQuery(() => getWorkoutHistory(studentId, 40), [studentId]);
   return (
     <Card>
-      <CardHeader title="Workout history" subtitle="Exercises, sets, reps and weights you completed" icon={History} />
+      <CardHeader title="Antrenman geçmişi" subtitle="Tamamladığınız egzersiz, set, tekrar ve ağırlıklar" icon={History} />
       <CardBody>
         <QueryBoundary query={query}>{(history) => <WorkoutHistory history={history} />}</QueryBoundary>
       </CardBody>
@@ -98,14 +98,14 @@ export default function WorkoutsPage() {
   const [tab, setTab] = useState('track');
   return (
     <>
-      <PageHeader title="Workouts" description="Follow your plan and tick off each exercise as you go." />
+      <PageHeader title="Antrenmanlar" description="Planınızı takip edin ve yaptığınız her egzersizi işaretleyin." />
       <Tabs
         value={tab}
         onChange={setTab}
         tabs={[
-          { value: 'track', label: 'Tracker', icon: CalendarRange },
-          { value: 'program', label: 'My program', icon: ClipboardList },
-          { value: 'history', label: 'History', icon: History },
+          { value: 'track', label: 'Takip', icon: CalendarRange },
+          { value: 'program', label: 'Programım', icon: ClipboardList },
+          { value: 'history', label: 'Geçmiş', icon: History },
         ]}
       />
       <QueryBoundary query={student}>

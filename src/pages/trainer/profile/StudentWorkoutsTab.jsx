@@ -19,7 +19,7 @@ function WeekTracker({ studentId, program }) {
   }, [studentId, program, date]);
   return (
     <Card>
-      <CardHeader title="Completion this week" subtitle="Select a day to see which exercises were completed" icon={CalendarRange} />
+      <CardHeader title="Bu haftaki tamamlama" subtitle="Tamamlanan egzersizleri görmek için bir gün seçin" icon={CalendarRange} />
       <CardBody>
         <QueryBoundary query={query}>
           {({ week, workout }) => (
@@ -46,12 +46,12 @@ export function StudentWorkoutsTab({ student }) {
       await saveProgram({
         ...program,
         id: undefined,
-        name: `${program.name} (copy)`,
+        name: `${program.name} (kopya)`,
         isActive: false,
         trainerId: user.id,
         days: program.days.map((d) => ({ ...d, id: undefined, exercises: d.exercises.map((e) => ({ ...e, id: undefined })) })),
       });
-      toast.success('Program duplicated.');
+      toast.success('Program kopyalandı.');
     } catch (err) {
       toast.error(err);
     }
@@ -65,10 +65,10 @@ export function StudentWorkoutsTab({ student }) {
           <div className="stack" style={{ gap: 20 }}>
             <Card flush>
               <CardHeader
-                title="Workout programs"
-                subtitle="Only one program can be active at a time"
+                title="Antrenman programları"
+                subtitle="Aynı anda yalnızca bir program aktif olabilir"
                 icon={ClipboardList}
-                action={<Link to={`${base}/new`}><Button size="sm" icon={Plus}>New program</Button></Link>}
+                action={<Link to={`${base}/new`}><Button size="sm" icon={Plus}>Yeni program</Button></Link>}
               />
               <div className="card__body">
                 {programs.length ? (
@@ -78,10 +78,10 @@ export function StudentWorkoutsTab({ student }) {
                         <div className="grow">
                           <div className="row" style={{ gap: 8 }}>
                             <span className="list-item__title">{p.name}</span>
-                            {p.isActive ? <Badge tone="success">Active</Badge> : <Badge>Inactive</Badge>}
+                            {p.isActive ? <Badge tone="success">Aktif</Badge> : <Badge>Pasif</Badge>}
                           </div>
                           <div className="list-item__meta">
-                            {p.days.length} days/week · {p.days.reduce((s, d) => s + d.exercises.length, 0)} exercises · updated {formatDate(p.updatedAt)}
+                            Haftada {p.days.length} gün · {p.days.reduce((s, d) => s + d.exercises.length, 0)} egzersiz · güncelleme: {formatDate(p.updatedAt)}
                           </div>
                         </div>
                         <div className="row" style={{ gap: 4 }}>
@@ -92,15 +92,15 @@ export function StudentWorkoutsTab({ student }) {
                               icon={Power}
                               onClick={async () => {
                                 await activateProgram(p.id);
-                                toast.success(`“${p.name}” is now active.`);
+                                toast.success(`“${p.name}” artık aktif.`);
                               }}
                             >
-                              Activate
+                              Etkinleştir
                             </Button>
                           )}
-                          <Link to={`${base}/${p.id}`}><Button size="sm" variant="ghost" iconOnly icon={Pencil} aria-label="Edit" title="Edit" /></Link>
-                          <Button size="sm" variant="ghost" iconOnly icon={Copy} aria-label="Duplicate" title="Duplicate" onClick={() => duplicate(p)} />
-                          <Button size="sm" variant="ghost" iconOnly icon={Trash2} aria-label="Delete" title="Delete" onClick={() => setDeleting(p)} />
+                          <Link to={`${base}/${p.id}`}><Button size="sm" variant="ghost" iconOnly icon={Pencil} aria-label="Düzenle" title="Düzenle" /></Link>
+                          <Button size="sm" variant="ghost" iconOnly icon={Copy} aria-label="Kopyala" title="Kopyala" onClick={() => duplicate(p)} />
+                          <Button size="sm" variant="ghost" iconOnly icon={Trash2} aria-label="Sil" title="Sil" onClick={() => setDeleting(p)} />
                         </div>
                       </div>
                     ))}
@@ -109,9 +109,9 @@ export function StudentWorkoutsTab({ student }) {
                   <EmptyState
                     icon={ClipboardList}
                     compact
-                    title="No programs yet"
-                    description={`Build a personalised workout program for ${student.name.split(' ')[0]}.`}
-                    action={<Link to={`${base}/new`}><Button size="sm" icon={Plus}>Create program</Button></Link>}
+                    title="Henüz program yok"
+                    description={`${student.name.split(' ')[0]} için kişisel bir antrenman programı oluşturun.`}
+                    action={<Link to={`${base}/new`}><Button size="sm" icon={Plus}>Program oluştur</Button></Link>}
                   />
                 )}
               </div>
@@ -121,7 +121,7 @@ export function StudentWorkoutsTab({ student }) {
 
             {active && (
               <Card>
-                <CardHeader title={active.name} subtitle="Active program details" icon={ClipboardList} action={<Link to={`${base}/${active.id}`}><Button size="sm" variant="secondary" icon={Pencil}>Edit</Button></Link>} />
+                <CardHeader title={active.name} subtitle="Aktif programın ayrıntıları" icon={ClipboardList} action={<Link to={`${base}/${active.id}`}><Button size="sm" variant="secondary" icon={Pencil}>Düzenle</Button></Link>} />
                 <CardBody>
                   <ProgramView program={active} />
                 </CardBody>
@@ -130,12 +130,12 @@ export function StudentWorkoutsTab({ student }) {
 
             <ConfirmDialog
               open={Boolean(deleting)}
-              title="Delete program?"
-              message={deleting ? `“${deleting.name}” will be deleted. Completed workout history is kept.` : ''}
+              title="Program silinsin mi?"
+              message={deleting ? `“${deleting.name}” silinecek. Tamamlanan antrenmanların geçmişi korunur.` : ''}
               onClose={() => setDeleting(null)}
               onConfirm={async () => {
                 await deleteProgram(deleting.id);
-                toast.success('Program deleted.');
+                toast.success('Program silindi.');
               }}
             />
           </div>

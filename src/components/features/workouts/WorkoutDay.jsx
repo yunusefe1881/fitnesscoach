@@ -19,8 +19,8 @@ export function WorkoutDay({ workout, studentId, interactive = false, compact = 
       <EmptyState
         icon={Dumbbell}
         compact
-        title="No workout program yet"
-        description={interactive ? 'Your trainer has not assigned a program yet. Check back soon!' : 'Create a program to start tracking workouts.'}
+        title="Henüz antrenman programı yok"
+        description={interactive ? 'Eğitmeniniz henüz bir program atamadı. Kısa süre sonra tekrar bakın!' : 'Antrenmanları takip etmek için bir program oluşturun.'}
       />
     );
   }
@@ -29,8 +29,8 @@ export function WorkoutDay({ workout, studentId, interactive = false, compact = 
       <EmptyState
         icon={Moon}
         compact
-        title="Rest day"
-        description={`No workout scheduled for ${workout.date === todayISO() ? 'today' : formatDate(workout.date)}. Recovery is part of the plan.`}
+        title="Dinlenme günü"
+        description={`${workout.date === todayISO() ? 'Bugün' : formatDate(workout.date)} için planlanmış antrenman yok. Dinlenmek de planın bir parçası.`}
       />
     );
   }
@@ -40,7 +40,7 @@ export function WorkoutDay({ workout, studentId, interactive = false, compact = 
     setBusy(true);
     try {
       const result = await toggleExercise(studentId, exerciseId, workout.date);
-      if (result.workoutCompleted) toast.success(`🎉 “${workout.day.name}” completed — great work!`);
+      if (result.workoutCompleted) toast.success(`🎉 “${workout.day.name}” tamamlandı — harika iş!`);
     } catch (err) {
       toast.error(err);
     } finally {
@@ -53,29 +53,29 @@ export function WorkoutDay({ workout, studentId, interactive = false, compact = 
   return (
     <div className="stack">
       <div className="row" style={{ gap: 20 }}>
-        <ProgressRing value={workout.percent} size={84} stroke={8} sublabel="done" />
+        <ProgressRing value={workout.percent} size={84} stroke={8} sublabel="tamam" />
         <div className="grow stack-sm">
           <div className="row wrap" style={{ gap: 8 }}>
             <h3 style={{ fontSize: 18 }}>{workout.day.name}</h3>
             {workout.isCompleted ? (
-              <Badge tone="success">Completed</Badge>
+              <Badge tone="success">Tamamlandı</Badge>
             ) : workout.completedCount ? (
-              <Badge tone="warning">In progress</Badge>
+              <Badge tone="warning">Devam ediyor</Badge>
             ) : (
-              <Badge>{isFuture ? 'Upcoming' : 'Not started'}</Badge>
+              <Badge>{isFuture ? 'Yaklaşan' : 'Başlanmadı'}</Badge>
             )}
           </div>
           <span className="muted text-sm">
-            {workout.program.name} · {workout.completedCount}/{workout.total} exercises
+            {workout.program.name} · {workout.completedCount}/{workout.total} egzersiz
           </span>
-          <ProgressBar value={workout.percent} size="sm" label="Workout progress" />
+          <ProgressBar value={workout.percent} size="sm" label="Antrenman ilerlemesi" />
         </div>
       </div>
 
       {workout.isCompleted && interactive && (
         <div className="row note" style={{ borderColor: 'rgba(34,197,94,.35)' }}>
           <Trophy size={18} className="text-accent" />
-          <span className="text-sm">Workout completed. Untick an exercise to undo.</span>
+          <span className="text-sm">Antrenman tamamlandı. Geri almak için bir egzersizin işaretini kaldırın.</span>
         </div>
       )}
 
@@ -90,10 +90,10 @@ export function WorkoutDay({ workout, studentId, interactive = false, compact = 
           />
         ))}
         {compact && workout.day.exercises.length > exercises.length && (
-          <span className="text-sm subtle">+ {workout.day.exercises.length - exercises.length} more exercises</span>
+          <span className="text-sm subtle">+ {workout.day.exercises.length - exercises.length} egzersiz daha</span>
         )}
       </div>
-      {interactive && isFuture && <p className="text-sm subtle">You can mark exercises once this day arrives.</p>}
+      {interactive && isFuture && <p className="text-sm subtle">Egzersizleri günü geldiğinde işaretleyebilirsiniz.</p>}
     </div>
   );
 }

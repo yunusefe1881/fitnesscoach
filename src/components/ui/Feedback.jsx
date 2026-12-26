@@ -22,7 +22,7 @@ export function Loader() {
 }
 
 export function ErrorState({ error }) {
-  return <EmptyState title="Something went wrong" description={error?.message || String(error)} />;
+  return <EmptyState title="Bir şeyler ters gitti" description={error?.message || String(error)} />;
 }
 
 /** Renders loader / error / children for a useQuery result. */

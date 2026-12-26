@@ -36,16 +36,16 @@ export function MeasurementFormModal({ open, onClose, studentId, measurement, lo
 
   const submit = async (e) => {
     e.preventDefault();
-    const schema = { date: [required('Date is required')] };
+    const schema = { date: [required('Tarih zorunludur')] };
     MEASUREMENT_FIELDS.forEach(({ key, label }) => {
       const [min, max] = LIMITS[key];
       schema[key] = [
-        ...(key === 'weight' ? [required('Weight is required')] : []),
-        number({ min, max }, `${label} must be between ${min} and ${max}`),
+        ...(key === 'weight' ? [required('Kilo zorunludur')] : []),
+        number({ min, max }, `${label} ${min} ile ${max} arasında olmalı`),
       ];
     });
     const found = validate(values, schema);
-    if (values.date > todayISO()) found.date = 'Date cannot be in the future';
+    if (values.date > todayISO()) found.date = 'Tarih gelecekte olamaz';
     setErrors(found);
     if (hasErrors(found)) return;
 
@@ -53,7 +53,7 @@ export function MeasurementFormModal({ open, onClose, studentId, measurement, lo
     try {
       if (measurement) await updateMeasurement(measurement.id, values);
       else await addMeasurement(studentId, values, { loggedByStudent });
-      toast.success(measurement ? 'Measurement updated.' : 'Measurement saved.');
+      toast.success(measurement ? 'Ölçüm güncellendi.' : 'Ölçüm kaydedildi.');
       onClose();
     } catch (err) {
       toast.error(err);
@@ -66,17 +66,17 @@ export function MeasurementFormModal({ open, onClose, studentId, measurement, lo
     <Modal
       open={open}
       onClose={onClose}
-      title={measurement ? 'Edit measurement' : 'Log measurements'}
-      subtitle="Weight in kg, circumferences in cm. Only weight is required."
+      title={measurement ? 'Ölçümü düzenle' : 'Ölçüm kaydet'}
+      subtitle="Kilo kg, çevre ölçüleri cm cinsindendir. Yalnızca kilo zorunludur."
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="measurement-form" icon={Save} loading={busy}>Save</Button>
+          <Button variant="secondary" onClick={onClose}>Vazgeç</Button>
+          <Button type="submit" form="measurement-form" icon={Save} loading={busy}>Kaydet</Button>
         </>
       }
     >
       <form id="measurement-form" className="form-grid" onSubmit={submit} noValidate>
-        <TextInput label="Date" type="date" required max={todayISO()} value={values.date} onChange={set('date')} error={errors.date} />
+        <TextInput label="Tarih" type="date" required max={todayISO()} value={values.date} onChange={set('date')} error={errors.date} />
         {MEASUREMENT_FIELDS.map(({ key, label, unit }) => (
           <TextInput
             key={key}
@@ -88,10 +88,10 @@ export function MeasurementFormModal({ open, onClose, studentId, measurement, lo
             value={values[key]}
             onChange={set(key)}
             error={errors[key]}
-            placeholder={key === 'weight' ? 'e.g. 72.5' : 'optional'}
+            placeholder={key === 'weight' ? 'ör. 72,5' : 'isteğe bağlı'}
           />
         ))}
-        <TextArea className="span-2" label="Note" rows={2} value={values.note} onChange={set('note')} placeholder="How are you feeling? Any context for this check-in…" />
+        <TextArea className="span-2" label="Not" rows={2} value={values.note} onChange={set('note')} placeholder="Nasıl hissediyorsunuz? Bu ölçümle ilgili eklemek istedikleriniz…" />
       </form>
     </Modal>
   );

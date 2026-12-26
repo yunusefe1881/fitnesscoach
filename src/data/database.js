@@ -6,8 +6,9 @@ import { localStorageDriver } from './storage/localStorageDriver.js';
 import { notifyChange } from './db.js';
 import { seedDatabase } from './seed.js';
 import { TABLES } from './repositories.js';
+import { migrateExerciseNames, migrateToTurkish } from './migrations.js';
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 3;
 const META_KEY = 'meta';
 
 let syncing = false;
@@ -18,7 +19,11 @@ export function initDatabase() {
     syncing = true;
   }
   const meta = localStorageDriver.readValue(META_KEY);
-  if (!meta || meta.schemaVersion !== SCHEMA_VERSION) {
+  if (meta?.schemaVersion === 1 || meta?.schemaVersion === 2) {
+    if (meta.schemaVersion === 1) migrateToTurkish();
+    migrateExerciseNames();
+    localStorageDriver.writeValue(META_KEY, { ...meta, schemaVersion: SCHEMA_VERSION });
+  } else if (!meta || meta.schemaVersion !== SCHEMA_VERSION) {
     const result = seedDatabase();
     localStorageDriver.writeValue(META_KEY, { schemaVersion: SCHEMA_VERSION, ...result });
   }

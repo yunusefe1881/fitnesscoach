@@ -14,6 +14,7 @@ import {
 } from 'recharts';
 import { CIRCUMFERENCE_FIELDS } from '../../constants.js';
 import { formatDate, formatShortDate } from '../../utils/date.js';
+import { formatNumber } from '../../utils/format.js';
 
 const AXIS = { stroke: '#3a424a', tick: { fill: '#6b757f', fontSize: 12 }, tickLine: false };
 const GRID = { stroke: '#262c32', strokeDasharray: '0', vertical: false };
@@ -37,8 +38,8 @@ function ChartTooltip({ active, payload, label, unit = '', labelFormatter = form
           <span className="chart-legend__swatch" style={{ background: p.color || p.stroke || p.fill }} />
           <span>{p.name}</span>
           <strong>
-            {p.value}
-            {unit && ` ${unit}`}
+            {unit === '%' ? `%${p.value}` : formatNumber(p.value)}
+            {unit && unit !== '%' && ` ${unit}`}
           </strong>
         </div>
       ))}
@@ -68,7 +69,7 @@ export function WeightChart({ data, height = 260 }) {
         <Area
           type="monotone"
           dataKey="weight"
-          name="Weight"
+          name="Kilo"
           stroke="#22c55e"
           strokeWidth={2}
           fill="url(#weightFill)"
@@ -93,7 +94,7 @@ export function MeasurementsChart({ data, height = 280 }) {
 
   return (
     <div className="stack-sm">
-      <div className="chart-legend" role="group" aria-label="Toggle measurements">
+      <div className="chart-legend" role="group" aria-label="Ölçümleri göster veya gizle">
         {available.map((f) => (
           <button
             key={f.key}
@@ -141,22 +142,22 @@ export function WeeklyCompletionChart({ data, height = 240 }) {
       <BarChart data={data} margin={{ top: 10, right: 12, bottom: 0, left: -12 }} barCategoryGap="28%">
         <CartesianGrid {...GRID} />
         <XAxis dataKey="weekStart" tickFormatter={formatShortDate} {...AXIS} />
-        <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} {...AXIS} axisLine={false} width={48} tickFormatter={(v) => `${v}%`} />
+        <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} {...AXIS} axisLine={false} width={48} tickFormatter={(v) => `%${v}`} />
         <Tooltip
           cursor={{ fill: 'rgba(255,255,255,0.04)' }}
           content={
             <ChartTooltip
               unit="%"
-              labelFormatter={(l) => `Week of ${formatShortDate(l)}`}
+              labelFormatter={(l) => `${formatShortDate(l)} haftası`}
               extra={(row) => (
                 <div className="text-xs subtle" style={{ marginTop: 4 }}>
-                  {row.completed} of {row.scheduled} workouts completed
+                  {row.completed}/{row.scheduled} antrenman tamamlandı
                 </div>
               )}
             />
           }
         />
-        <Bar dataKey="rate" name="Completion" fill="#22c55e" radius={[4, 4, 0, 0]} maxBarSize={36} isAnimationActive={false} />
+        <Bar dataKey="rate" name="Tamamlama" fill="#22c55e" radius={[4, 4, 0, 0]} maxBarSize={36} isAnimationActive={false} />
       </BarChart>
     </ResponsiveContainer>
   );

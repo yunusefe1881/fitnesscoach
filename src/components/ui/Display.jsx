@@ -1,5 +1,5 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
-import { colorFromString, initials } from '../../utils/format.js';
+import { colorFromString, formatNumber, initials } from '../../utils/format.js';
 import { STUDENT_STATUSES } from '../../constants.js';
 
 export function Badge({ tone = 'neutral', plain = false, children }) {
@@ -45,7 +45,7 @@ export function ProgressRing({ value = 0, size = 96, stroke = 9, label, sublabel
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   return (
-    <div className="ring" style={{ width: size, height: size }} role="img" aria-label={`${pct}% ${sublabel || ''}`}>
+    <div className="ring" style={{ width: size, height: size }} role="img" aria-label={`%${pct} ${sublabel || ''}`}>
       <svg width={size} height={size}>
         <circle className="ring__track" cx={size / 2} cy={size / 2} r={radius} fill="none" strokeWidth={stroke} />
         <circle
@@ -61,7 +61,7 @@ export function ProgressRing({ value = 0, size = 96, stroke = 9, label, sublabel
         />
       </svg>
       <div className="ring__label">
-        <strong>{label ?? `${pct}%`}</strong>
+        <strong>{label ?? `%${pct}`}</strong>
         {sublabel && <span>{sublabel}</span>}
       </div>
     </div>
@@ -95,7 +95,7 @@ export function Delta({ value, unit = '', decimals = 1 }) {
     <span className={`delta delta--${dir}`}>
       <Icon size={14} />
       {rounded > 0 ? '+' : ''}
-      {rounded}
+      {formatNumber(rounded)}
       {unit && ` ${unit}`}
     </span>
   );

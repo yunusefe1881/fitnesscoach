@@ -10,7 +10,7 @@ import { MeasurementFormModal } from '../measurements/MeasurementFormModal.jsx';
 import { MeasurementTable } from '../measurements/MeasurementTable.jsx';
 import { WorkoutHistory } from '../workouts/WorkoutHistory.jsx';
 import { formatDate } from '../../../utils/date.js';
-import { formatWeight } from '../../../utils/format.js';
+import { formatNumber, formatWeight } from '../../../utils/format.js';
 
 async function loadProgress(studentId) {
   const [measurements, summary, weekly, history, sessions] = await Promise.all([
@@ -50,68 +50,68 @@ export function ProgressSection({ studentId, loggedByStudent = false }) {
           <div className="stack" style={{ gap: 20 }}>
             <div className="grid grid-4">
               <StatCard
-                label="Current weight"
+                label="Mevcut kilo"
                 icon={Scale}
                 value={formatWeight(weight?.last)}
-                meta={summary.latest ? `Last logged ${formatDate(summary.latest.date)}` : 'No data yet'}
+                meta={summary.latest ? `Son kayıt: ${formatDate(summary.latest.date)}` : 'Henüz veri yok'}
               />
               <StatCard
-                label="Total weight change"
+                label="Toplam kilo değişimi"
                 icon={TrendingUp}
                 tone="orange"
                 value={<Delta value={weight?.total} unit="kg" />}
-                meta={weight ? `Since ${formatDate(summary.first.date)}` : '—'}
+                meta={weight ? `Başlangıç: ${formatDate(summary.first.date)}` : '—'}
               />
               <StatCard
-                label="Waist change"
+                label="Bel değişimi"
                 icon={Ruler}
                 tone="info"
                 value={<Delta value={waist?.total} unit="cm" />}
-                meta={waist ? `${waist.first} → ${waist.last} cm` : 'Not tracked yet'}
+                meta={waist ? `${formatNumber(waist.first)} → ${formatNumber(waist.last)} cm` : 'Henüz takip edilmiyor'}
               />
-              <StatCard label="Workouts completed" icon={CalendarCheck} value={sessions} meta={`Avg. ${avgRate}% weekly completion (8 wks)`} />
+              <StatCard label="Tamamlanan antrenman" icon={CalendarCheck} value={sessions} meta={`Haftalık ort. tamamlama: %${avgRate} (8 hafta)`} />
             </div>
 
             <div className="grid grid-2">
               <Card>
-                <CardHeader title="Body weight" subtitle="kg, all check-ins" icon={Scale} action={<Button size="sm" icon={Plus} onClick={openAdd}>Log</Button>} />
+                <CardHeader title="Vücut ağırlığı" subtitle="kg, tüm ölçümler" icon={Scale} action={<Button size="sm" icon={Plus} onClick={openAdd}>Kaydet</Button>} />
                 <CardBody>
                   {measurements.length >= 2 ? (
                     <WeightChart data={measurements} />
                   ) : (
-                    <EmptyState icon={LineChart} compact title="Not enough data" description="Log at least two measurements to see the trend." />
+                    <EmptyState icon={LineChart} compact title="Yeterli veri yok" description="Değişimi görmek için en az iki ölçüm kaydedin." />
                   )}
                 </CardBody>
               </Card>
               <Card>
-                <CardHeader title="Weekly workout completion" subtitle="% of scheduled workouts, last 8 weeks" icon={CalendarCheck} />
+                <CardHeader title="Haftalık antrenman tamamlama" subtitle="Planlanan antrenmanların yüzdesi, son 8 hafta" icon={CalendarCheck} />
                 <CardBody>
                   {weekly.some((w) => w.scheduled) ? (
                     <WeeklyCompletionChart data={weekly} />
                   ) : (
-                    <EmptyState icon={CalendarCheck} compact title="No scheduled workouts" description="Completion rates appear once a program is assigned." />
+                    <EmptyState icon={CalendarCheck} compact title="Planlanmış antrenman yok" description="Bir program atandığında tamamlama oranları burada görünür." />
                   )}
                 </CardBody>
               </Card>
             </div>
 
             <Card>
-              <CardHeader title="Body measurements" subtitle="Circumferences in cm — click a legend item to hide it" icon={Ruler} />
+              <CardHeader title="Vücut ölçüleri" subtitle="Çevre ölçüleri (cm) — gizlemek için ölçü adına tıklayın" icon={Ruler} />
               <CardBody>
                 {hasCircumferences && measurements.length >= 2 ? (
                   <MeasurementsChart data={measurements} />
                 ) : (
-                  <EmptyState icon={Ruler} compact title="No circumference data yet" description="Add waist, chest, arm, leg or hip measurements to see changes over time." />
+                  <EmptyState icon={Ruler} compact title="Henüz çevre ölçüsü yok" description="Zaman içindeki değişimi görmek için bel, göğüs, kol, bacak veya kalça ölçüsü ekleyin." />
                 )}
               </CardBody>
             </Card>
 
             <Card>
               <CardHeader
-                title="Measurement history"
-                subtitle={`${measurements.length} check-ins`}
+                title="Ölçüm geçmişi"
+                subtitle={`${measurements.length} ölçüm`}
                 icon={History}
-                action={<Button size="sm" variant="secondary" icon={Plus} onClick={openAdd}>Add</Button>}
+                action={<Button size="sm" variant="secondary" icon={Plus} onClick={openAdd}>Ekle</Button>}
               />
               <CardBody className="card__body--table">
                 <MeasurementTable
@@ -127,7 +127,7 @@ export function ProgressSection({ studentId, loggedByStudent = false }) {
             </Card>
 
             <Card>
-              <CardHeader title="Workout history" subtitle="Exercises, sets, reps and weights from previous sessions" icon={History} />
+              <CardHeader title="Antrenman geçmişi" subtitle="Önceki antrenmanlardaki egzersiz, set, tekrar ve ağırlıklar" icon={History} />
               <CardBody>
                 <WorkoutHistory history={history} />
               </CardBody>
@@ -142,12 +142,12 @@ export function ProgressSection({ studentId, loggedByStudent = false }) {
             />
             <ConfirmDialog
               open={Boolean(deleting)}
-              title="Delete measurement?"
-              message={deleting ? `The check-in from ${formatDate(deleting.date)} will be permanently removed.` : ''}
+              title="Ölçüm silinsin mi?"
+              message={deleting ? `${formatDate(deleting.date)} tarihli ölçüm kalıcı olarak silinecek.` : ''}
               onClose={() => setDeleting(null)}
               onConfirm={async () => {
                 await deleteMeasurement(deleting.id);
-                toast.success('Measurement deleted.');
+                toast.success('Ölçüm silindi.');
               }}
             />
           </div>

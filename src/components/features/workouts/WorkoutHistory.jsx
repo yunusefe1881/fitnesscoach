@@ -1,10 +1,11 @@
 import { ChevronRight, History } from 'lucide-react';
 import { Badge, EmptyState } from '../../ui/index.js';
 import { formatDate, formatTime } from '../../../utils/date.js';
+import { formatNumber } from '../../../utils/format.js';
 
 export function WorkoutHistory({ history }) {
   if (!history.length) {
-    return <EmptyState icon={History} compact title="No workouts logged yet" description="Completed exercises will appear here." />;
+    return <EmptyState icon={History} compact title="Henüz kayıtlı antrenman yok" description="Tamamlanan egzersizler burada görünecek." />;
   }
   return (
     <div className="stack-sm">
@@ -18,18 +19,18 @@ export function WorkoutHistory({ history }) {
             </div>
             <span className="text-sm subtle nums" style={{ marginRight: 8 }}>
               {entry.exercises.length}
-              {entry.totalExercises ? `/${entry.totalExercises}` : ''} exercises
+              {entry.totalExercises ? `/${entry.totalExercises}` : ''} egzersiz
             </span>
-            {entry.completed ? <Badge tone="success">Completed</Badge> : <Badge tone="warning">Partial</Badge>}
+            {entry.completed ? <Badge tone="success">Tamamlandı</Badge> : <Badge tone="warning">Kısmi</Badge>}
           </summary>
           <div className="history-item__body table-wrap">
             <table className="table">
               <thead>
                 <tr>
-                  <th>Exercise</th>
-                  <th>Sets × reps</th>
-                  <th>Weight</th>
-                  <th>Logged</th>
+                  <th>Egzersiz</th>
+                  <th>Set × tekrar</th>
+                  <th>Ağırlık</th>
+                  <th>Kayıt saati</th>
                 </tr>
               </thead>
               <tbody>
@@ -39,7 +40,7 @@ export function WorkoutHistory({ history }) {
                     <td>
                       {e.sets} × {e.reps}
                     </td>
-                    <td>{e.weight ? `${e.weight} kg` : 'Bodyweight'}</td>
+                    <td>{e.weight ? `${formatNumber(e.weight)} kg` : 'Vücut ağırlığı'}</td>
                     <td className="subtle">{formatTime(e.completedAt)}</td>
                   </tr>
                 ))}

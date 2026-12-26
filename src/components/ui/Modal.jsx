@@ -25,7 +25,7 @@ export function Modal({ open, onClose, title, subtitle, size, footer, children }
             <h2>{title}</h2>
             {subtitle && <p className="muted text-sm" style={{ marginTop: 4 }}>{subtitle}</p>}
           </div>
-          <Button variant="ghost" iconOnly icon={X} size="sm" onClick={onClose} aria-label="Close" />
+          <Button variant="ghost" iconOnly icon={X} size="sm" onClick={onClose} aria-label="Kapat" />
         </div>
         <div className="modal__body">{children}</div>
         {footer && <div className="modal__footer">{footer}</div>}
@@ -35,7 +35,7 @@ export function Modal({ open, onClose, title, subtitle, size, footer, children }
   );
 }
 
-export function ConfirmDialog({ open, title, message, confirmLabel = 'Delete', onConfirm, onClose }) {
+export function ConfirmDialog({ open, title, message, confirmLabel = 'Sil', onConfirm, onClose }) {
   const [busy, setBusy] = useState(false);
   const handleConfirm = async () => {
     setBusy(true);
@@ -55,7 +55,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel = 'Delete', o
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancel
+            Vazgeç
           </Button>
           <Button variant="danger" onClick={handleConfirm} loading={busy}>
             {confirmLabel}

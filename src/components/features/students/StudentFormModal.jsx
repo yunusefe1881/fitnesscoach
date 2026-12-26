@@ -60,13 +60,13 @@ export function StudentFormModal({ open, onClose, student, onSaved }) {
   const submit = async (e) => {
     e.preventDefault();
     const schema = {
-      name: [required('Full name is required'), minLength(2)],
-      email: [required('Email is required'), email()],
-      age: [required('Age is required'), number({ min: 10, max: 100, integer: true })],
-      height: [required('Height is required'), number({ min: 100, max: 250 }, 'Height must be 100–250 cm')],
-      password: isEdit ? [minLength(6)] : [required('Set an initial password'), minLength(6)],
+      name: [required('Ad soyad zorunludur'), minLength(2)],
+      email: [required('E-posta zorunludur'), email()],
+      age: [required('Yaş zorunludur'), number({ min: 10, max: 100, integer: true })],
+      height: [required('Boy zorunludur'), number({ min: 100, max: 250 }, 'Boy 100–250 cm arasında olmalı')],
+      password: isEdit ? [minLength(6)] : [required('Bir başlangıç şifresi belirleyin'), minLength(6)],
     };
-    if (!isEdit) schema.weight = [required('Current weight is required'), number({ min: 20, max: 400 }, 'Weight must be 20–400 kg')];
+    if (!isEdit) schema.weight = [required('Mevcut kilo zorunludur'), number({ min: 20, max: 400 }, 'Kilo 20–400 kg arasında olmalı')];
     const found = validate(values, schema);
     setErrors(found);
     if (hasErrors(found)) return;
@@ -74,7 +74,7 @@ export function StudentFormModal({ open, onClose, student, onSaved }) {
     setBusy(true);
     try {
       const saved = isEdit ? await updateStudent(student.id, values) : await createStudent(user.id, values);
-      toast.success(isEdit ? 'Student updated.' : `${saved.name} added to your students.`);
+      toast.success(isEdit ? 'Öğrenci güncellendi.' : `${saved.name} öğrencilerinize eklendi.`);
       onClose();
       onSaved?.(saved);
     } catch (err) {
@@ -89,13 +89,13 @@ export function StudentFormModal({ open, onClose, student, onSaved }) {
       open={open}
       onClose={onClose}
       size="lg"
-      title={isEdit ? 'Edit student' : 'Add new student'}
-      subtitle={isEdit ? 'Update profile and account details.' : 'The student can sign in with this email and password.'}
+      title={isEdit ? 'Öğrenciyi düzenle' : 'Yeni öğrenci ekle'}
+      subtitle={isEdit ? 'Profil ve hesap bilgilerini güncelleyin.' : 'Öğrenci bu e-posta ve şifre ile giriş yapabilir.'}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button variant="secondary" onClick={onClose}>Vazgeç</Button>
           <Button type="submit" form="student-form" icon={isEdit ? Save : UserPlus} loading={busy}>
-            {isEdit ? 'Save changes' : 'Add student'}
+            {isEdit ? 'Değişiklikleri kaydet' : 'Öğrenci ekle'}
           </Button>
         </>
       }
@@ -104,36 +104,36 @@ export function StudentFormModal({ open, onClose, student, onSaved }) {
         <div className="span-2">
           <AvatarPicker name={values.name} value={values.avatar} onChange={set('avatar')} />
         </div>
-        <TextInput label="Full name" required value={values.name} onChange={set('name')} error={errors.name} placeholder="e.g. Sarah Johnson" />
-        <TextInput label="Email" required type="email" value={values.email} onChange={set('email')} error={errors.email} placeholder="sarah@example.com" />
+        <TextInput label="Ad soyad" required value={values.name} onChange={set('name')} error={errors.name} placeholder="ör. Ayşe Yılmaz" />
+        <TextInput label="E-posta" required type="email" value={values.email} onChange={set('email')} error={errors.email} placeholder="ayse@example.com" />
         <TextInput
-          label={isEdit ? 'New password' : 'Initial password'}
+          label={isEdit ? 'Yeni şifre' : 'Başlangıç şifresi'}
           required={!isEdit}
           type="text"
           value={values.password}
           onChange={set('password')}
           error={errors.password}
-          hint={isEdit ? 'Leave empty to keep the current password' : 'Share this with the student (min. 6 characters)'}
-          placeholder={isEdit ? '••••••' : 'e.g. demo123'}
+          hint={isEdit ? 'Mevcut şifreyi korumak için boş bırakın' : 'Bunu öğrenciyle paylaşın (en az 6 karakter)'}
+          placeholder={isEdit ? '••••••' : 'ör. demo123'}
         />
-        <TextInput label="Phone" value={values.phone} onChange={set('phone')} placeholder="+44 7700 900000" />
-        <TextInput label="Age" required type="number" value={values.age} onChange={set('age')} error={errors.age} />
-        <TextInput label="Height (cm)" required type="number" value={values.height} onChange={set('height')} error={errors.height} />
+        <TextInput label="Telefon" value={values.phone} onChange={set('phone')} placeholder="+90 555 000 00 00" />
+        <TextInput label="Yaş" required type="number" value={values.age} onChange={set('age')} error={errors.age} />
+        <TextInput label="Boy (cm)" required type="number" value={values.height} onChange={set('height')} error={errors.height} />
         {!isEdit && (
           <TextInput
-            label="Current weight (kg)"
+            label="Mevcut kilo (kg)"
             required
             type="number"
             step="0.1"
             value={values.weight}
             onChange={set('weight')}
             error={errors.weight}
-            hint="Saved as the first measurement"
+            hint="İlk ölçüm olarak kaydedilir"
           />
         )}
-        <SelectInput label="Gender" value={values.gender} onChange={set('gender')} options={GENDERS} />
-        <SelectInput label="Goal" value={values.goal} onChange={set('goal')} options={GOALS} />
-        <SelectInput label="Status" value={values.status} onChange={set('status')} options={STUDENT_STATUSES} />
+        <SelectInput label="Cinsiyet" value={values.gender} onChange={set('gender')} options={GENDERS} />
+        <SelectInput label="Hedef" value={values.goal} onChange={set('goal')} options={GOALS} />
+        <SelectInput label="Durum" value={values.status} onChange={set('status')} options={STUDENT_STATUSES} />
       </form>
     </Modal>
   );

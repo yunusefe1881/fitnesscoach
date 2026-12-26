@@ -1,8 +1,8 @@
 /** Date helpers. Calendar dates are stored as 'YYYY-MM-DD' strings (SQL DATE). */
 
 /** Monday-first weekday names; index matches workout_days.weekday (0 = Monday). */
-export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-export const WEEKDAYS_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+export const WEEKDAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+export const WEEKDAYS_SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -48,7 +48,7 @@ export function weekDates(date = new Date()) {
 export function formatDate(value, options = { day: 'numeric', month: 'short', year: 'numeric' }) {
   if (!value) return '—';
   const d = typeof value === 'string' && value.length === 10 ? parseISODate(value) : new Date(value);
-  return d.toLocaleDateString('en-GB', options);
+  return d.toLocaleDateString('tr-TR', options);
 }
 
 export function formatShortDate(value) {
@@ -56,7 +56,7 @@ export function formatShortDate(value) {
 }
 
 export function formatTime(value) {
-  return new Date(value).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  return new Date(value).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 }
 
 export function formatDateTime(value) {
@@ -65,10 +65,10 @@ export function formatDateTime(value) {
 
 export function relativeTime(value) {
   const diff = (Date.now() - new Date(value).getTime()) / 1000;
-  if (diff < 60) return 'just now';
-  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-  if (diff < 86400 * 7) return `${Math.floor(diff / 86400)}d ago`;
+  if (diff < 60) return 'az önce';
+  if (diff < 3600) return `${Math.floor(diff / 60)} dk önce`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)} sa önce`;
+  if (diff < 86400 * 7) return `${Math.floor(diff / 86400)} gün önce`;
   return formatDate(value);
 }
 

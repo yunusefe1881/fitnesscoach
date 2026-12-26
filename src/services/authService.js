@@ -1,6 +1,6 @@
 import { usersRepo } from '../data/repositories.js';
 import { sessionStore } from '../data/session.js';
-import { ROLES } from '../constants.js';
+import { ROLES, ROLE_LABELS } from '../constants.js';
 
 /** Never expose the password field outside the service layer. */
 export function toPublicUser(user) {
@@ -13,9 +13,9 @@ export async function login({ email, password, role }) {
   const user = await usersRepo.findOne({ email: email.trim().toLowerCase() });
   // Prototype only: passwords are compared in plain text. A real backend
   // must hash passwords (bcrypt/argon2) and verify on the server.
-  if (!user || user.password !== password) throw new Error('Invalid email or password.');
+  if (!user || user.password !== password) throw new Error('E-posta veya şifre hatalı.');
   if (role && user.role !== role) {
-    throw new Error(`This account is registered as a ${user.role}. Switch the role above.`);
+    throw new Error(`Bu hesap ${ROLE_LABELS[user.role]} olarak kayıtlı. Yukarıdan rolü değiştirin.`);
   }
   sessionStore.set({ userId: user.id, startedAt: new Date().toISOString() });
   return toPublicUser(user);
@@ -39,21 +39,21 @@ export async function isEmailTaken(email, exceptUserId) {
 }
 
 export async function registerTrainer({ name, email, password }) {
-  if (await isEmailTaken(email)) throw new Error('An account with this email already exists.');
+  if (await isEmailTaken(email)) throw new Error('Bu e-posta ile kayıtlı bir hesap zaten var.');
   const user = await usersRepo.insert({
     role: ROLES.trainer,
     name: name.trim(),
     email: email.trim().toLowerCase(),
     password,
     avatar: null,
-    title: 'Personal Trainer',
+    title: 'Kişisel Antrenör',
   });
   sessionStore.set({ userId: user.id, startedAt: new Date().toISOString() });
   return toPublicUser(user);
 }
 
 export async function updateProfile(userId, { name, email, avatar, title }) {
-  if (email && (await isEmailTaken(email, userId))) throw new Error('This email is already in use.');
+  if (email && (await isEmailTaken(email, userId))) throw new Error('Bu e-posta zaten kullanılıyor.');
   const patch = { name: name?.trim(), avatar };
   if (email) patch.email = email.trim().toLowerCase();
   if (title !== undefined) patch.title = title;
@@ -62,6 +62,6 @@ export async function updateProfile(userId, { name, email, avatar, title }) {
 
 export async function changePassword(userId, currentPassword, newPassword) {
   const user = await usersRepo.findById(userId);
-  if (!user || user.password !== currentPassword) throw new Error('Current password is incorrect.');
+  if (!user || user.password !== currentPassword) throw new Error('Mevcut şifre hatalı.');
   await usersRepo.update(userId, { password: newPassword });
 }

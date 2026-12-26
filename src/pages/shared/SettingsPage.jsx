@@ -31,7 +31,7 @@ function ProfileCard() {
     setBusy(true);
     try {
       await updateProfile(user.id, { ...values, title: user.role === 'trainer' ? values.title : undefined });
-      toast.success('Profile updated.');
+      toast.success('Profil güncellendi.');
     } catch (err) {
       toast.error(err);
     } finally {
@@ -41,17 +41,17 @@ function ProfileCard() {
 
   return (
     <Card>
-      <CardHeader title="Profile" icon={UserRound} />
+      <CardHeader title="Profil" icon={UserRound} />
       <CardBody>
         <form className="form-grid" onSubmit={submit} noValidate>
           <div className="span-2">
             <AvatarPicker name={values.name} value={values.avatar} onChange={set('avatar')} />
           </div>
-          <TextInput label="Full name" required value={values.name} onChange={set('name')} error={errors.name} />
-          <TextInput label="Email" required type="email" value={values.email} onChange={set('email')} error={errors.email} />
-          {user.role === 'trainer' && <TextInput className="span-2" label="Title / certification" value={values.title} onChange={set('title')} placeholder="e.g. Personal Trainer · NASM-CPT" />}
+          <TextInput label="Ad soyad" required value={values.name} onChange={set('name')} error={errors.name} />
+          <TextInput label="E-posta" required type="email" value={values.email} onChange={set('email')} error={errors.email} />
+          {user.role === 'trainer' && <TextInput className="span-2" label="Unvan / sertifika" value={values.title} onChange={set('title')} placeholder="ör. Kişisel Antrenör · NASM-CPT" />}
           <div className="form-actions span-2">
-            <Button type="submit" icon={Save} loading={busy}>Save profile</Button>
+            <Button type="submit" icon={Save} loading={busy}>Profili kaydet</Button>
           </div>
         </form>
       </CardBody>
@@ -70,9 +70,9 @@ function PasswordCard() {
   const submit = async (e) => {
     e.preventDefault();
     const found = validate(values, {
-      current: [required('Enter your current password')],
-      next: [required('Enter a new password'), minLength(6)],
-      confirm: [required('Confirm the new password'), (v, all) => (v !== all.next ? 'Passwords do not match' : null)],
+      current: [required('Mevcut şifrenizi girin')],
+      next: [required('Yeni bir şifre girin'), minLength(6)],
+      confirm: [required('Yeni şifreyi doğrulayın'), (v, all) => (v !== all.next ? 'Şifreler eşleşmiyor' : null)],
     });
     setErrors(found);
     if (hasErrors(found)) return;
@@ -80,7 +80,7 @@ function PasswordCard() {
     try {
       await changePassword(user.id, values.current, values.next);
       setValues({ current: '', next: '', confirm: '' });
-      toast.success('Password changed.');
+      toast.success('Şifre değiştirildi.');
     } catch (err) {
       setErrors({ current: err.message });
     } finally {
@@ -90,14 +90,14 @@ function PasswordCard() {
 
   return (
     <Card>
-      <CardHeader title="Password" icon={KeyRound} />
+      <CardHeader title="Şifre" icon={KeyRound} />
       <CardBody>
         <form className="stack" onSubmit={submit} noValidate>
-          <TextInput label="Current password" type="password" value={values.current} onChange={set('current')} error={errors.current} autoComplete="current-password" />
-          <TextInput label="New password" type="password" value={values.next} onChange={set('next')} error={errors.next} autoComplete="new-password" />
-          <TextInput label="Confirm new password" type="password" value={values.confirm} onChange={set('confirm')} error={errors.confirm} autoComplete="new-password" />
+          <TextInput label="Mevcut şifre" type="password" value={values.current} onChange={set('current')} error={errors.current} autoComplete="current-password" />
+          <TextInput label="Yeni şifre" type="password" value={values.next} onChange={set('next')} error={errors.next} autoComplete="new-password" />
+          <TextInput label="Yeni şifre (tekrar)" type="password" value={values.confirm} onChange={set('confirm')} error={errors.confirm} autoComplete="new-password" />
           <div className="form-actions">
-            <Button type="submit" variant="secondary" icon={KeyRound} loading={busy}>Change password</Button>
+            <Button type="submit" variant="secondary" icon={KeyRound} loading={busy}>Şifreyi değiştir</Button>
           </div>
         </form>
       </CardBody>
@@ -115,7 +115,7 @@ function MyTrainerCard() {
   if (!trainer) return null;
   return (
     <Card>
-      <CardHeader title="My trainer" icon={UserRound} />
+      <CardHeader title="Eğitmenim" icon={UserRound} />
       <CardBody>
         <div className="row">
           <Avatar name={trainer.name} src={trainer.avatar} size={48} />
@@ -143,30 +143,30 @@ function DataCard() {
     a.download = `fitcoach-export-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success('Data exported.');
+    toast.success('Veriler dışa aktarıldı.');
   };
 
   return (
     <Card>
-      <CardHeader title="Data & storage" subtitle="Prototype mode — data lives in this browser's LocalStorage" icon={Database} />
+      <CardHeader title="Veri ve depolama" subtitle="Prototip modu — veriler bu tarayıcının LocalStorage alanında tutulur" icon={Database} />
       <CardBody className="stack">
         <p className="text-sm muted">
-          Data is not shared between devices or browsers and is not secure. Export a JSON snapshot of all tables (passwords excluded) or restore the original demo data.
+          Veriler cihazlar veya tarayıcılar arasında paylaşılmaz ve güvenli değildir. Tüm tabloları (şifreler hariç) JSON olarak dışa aktarabilir veya ilk demo verilerini geri yükleyebilirsiniz.
         </p>
         <div className="row wrap">
-          <Button variant="secondary" icon={Download} onClick={download}>Export JSON</Button>
-          <Button variant="danger" icon={RotateCcw} onClick={() => setConfirming(true)}>Reset demo data</Button>
+          <Button variant="secondary" icon={Download} onClick={download}>JSON dışa aktar</Button>
+          <Button variant="danger" icon={RotateCcw} onClick={() => setConfirming(true)}>Demo verilerini sıfırla</Button>
         </div>
       </CardBody>
       <ConfirmDialog
         open={confirming}
-        title="Reset all data?"
-        message="Every change you made (students, programs, measurements, messages…) will be erased and the demo data restored. You will be signed out."
-        confirmLabel="Reset data"
+        title="Tüm veriler sıfırlansın mı?"
+        message="Yaptığınız tüm değişiklikler (öğrenciler, programlar, ölçümler, mesajlar…) silinecek ve demo verileri geri yüklenecek. Oturumunuz kapatılacak."
+        confirmLabel="Verileri sıfırla"
         onClose={() => setConfirming(false)}
         onConfirm={async () => {
           resetDatabase();
-          toast.success('Demo data restored. Please sign in again.');
+          toast.success('Demo verileri geri yüklendi. Lütfen tekrar giriş yapın.');
           navigate('/login');
         }}
       />
@@ -178,7 +178,7 @@ export default function SettingsPage() {
   const { user } = useAuth();
   return (
     <>
-      <PageHeader title="Settings" description="Manage your account and app data." />
+      <PageHeader title="Ayarlar" description="Hesabınızı ve uygulama verilerini yönetin." />
       <div className="grid grid-2" style={{ alignItems: 'start' }}>
         <div className="stack" style={{ gap: 20 }}>
           <ProfileCard />

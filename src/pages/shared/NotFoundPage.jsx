@@ -8,9 +8,9 @@ export default function NotFoundPage({ standalone = false }) {
   const content = (
     <EmptyState
       icon={Compass}
-      title="Page not found"
-      description="The page you are looking for does not exist or has moved."
-      action={<Link to={user ? `/${user.role}` : '/login'}><Button>Go to dashboard</Button></Link>}
+      title="Sayfa bulunamadı"
+      description="Aradığınız sayfa mevcut değil veya taşınmış."
+      action={<Link to={user ? `/${user.role}` : '/login'}><Button>Panele git</Button></Link>}
     />
   );
   return standalone ? <div className="page-loader">{content}</div> : content;

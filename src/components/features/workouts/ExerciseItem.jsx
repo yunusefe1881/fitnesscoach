@@ -1,23 +1,23 @@
 import { Check } from 'lucide-react';
-import { formatRest } from '../../../utils/format.js';
+import { formatNumber, formatRest } from '../../../utils/format.js';
 
 export function ExerciseSpecs({ exercise }) {
   return (
     <div className="exercise-specs">
       <span className="spec">
-        <span className="spec__label">Sets</span>
+        <span className="spec__label">Set</span>
         <span className="spec__value">{exercise.sets}</span>
       </span>
       <span className="spec">
-        <span className="spec__label">Reps</span>
+        <span className="spec__label">Tekrar</span>
         <span className="spec__value">{exercise.reps}</span>
       </span>
       <span className="spec">
-        <span className="spec__label">Weight</span>
-        <span className="spec__value">{exercise.weight ? `${exercise.weight} kg` : 'BW'}</span>
+        <span className="spec__label">Ağırlık</span>
+        <span className="spec__value">{exercise.weight ? `${formatNumber(exercise.weight)} kg` : 'Vücut ağırlığı'}</span>
       </span>
       <span className="spec">
-        <span className="spec__label">Rest</span>
+        <span className="spec__label">Dinlenme</span>
         <span className="spec__value">{formatRest(exercise.restSeconds)}</span>
       </span>
     </div>
@@ -35,7 +35,7 @@ export function ExerciseItem({ exercise, index, onToggle, disabled }) {
           onClick={() => onToggle(exercise.id)}
           disabled={disabled}
           aria-pressed={exercise.completed}
-          aria-label={`Mark ${exercise.name} as ${exercise.completed ? 'not done' : 'done'}`}
+          aria-label={`${exercise.name}: ${exercise.completed ? 'yapılmadı' : 'yapıldı'} olarak işaretle`}
         >
           <Check size={16} strokeWidth={3} />
         </button>

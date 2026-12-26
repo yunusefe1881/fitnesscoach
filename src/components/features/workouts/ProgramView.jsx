@@ -1,5 +1,5 @@
 import { WEEKDAYS } from '../../../utils/date.js';
-import { formatRest } from '../../../utils/format.js';
+import { formatNumber, formatRest } from '../../../utils/format.js';
 
 /** Read-only table view of every day in a program. */
 export function ProgramView({ program }) {
@@ -13,17 +13,17 @@ export function ProgramView({ program }) {
               <div style={{ fontWeight: 600 }}>{day.name}</div>
               <div className="text-xs subtle">{WEEKDAYS[day.weekday]}</div>
             </div>
-            <span className="text-sm subtle">{day.exercises.length} exercises</span>
+            <span className="text-sm subtle">{day.exercises.length} egzersiz</span>
           </div>
           <div className="history-item__body table-wrap">
             <table className="table">
               <thead>
                 <tr>
-                  <th>Exercise</th>
-                  <th>Sets</th>
-                  <th>Reps</th>
-                  <th>Weight</th>
-                  <th>Rest</th>
+                  <th>Egzersiz</th>
+                  <th>Set</th>
+                  <th>Tekrar</th>
+                  <th>Ağırlık</th>
+                  <th>Dinlenme</th>
                 </tr>
               </thead>
               <tbody>
@@ -35,7 +35,7 @@ export function ProgramView({ program }) {
                     </td>
                     <td>{e.sets}</td>
                     <td>{e.reps}</td>
-                    <td>{e.weight ? `${e.weight} kg` : 'BW'}</td>
+                    <td>{e.weight ? `${formatNumber(e.weight)} kg` : 'Vücut ağırlığı'}</td>
                     <td>{formatRest(e.restSeconds)}</td>
                   </tr>
                 ))}

@@ -17,6 +17,7 @@ import {
 } from '../data/repositories.js';
 import { ROLES } from '../constants.js';
 import { todayISO } from '../utils/date.js';
+import { searchKey } from '../utils/format.js';
 import { toNumberOrNull } from '../utils/validation.js';
 import { isEmailTaken, toPublicUser } from './authService.js';
 import { getLatestMeasurement } from './measurementService.js';
@@ -32,7 +33,7 @@ async function hydrate(student) {
   return {
     ...student,
     user: toPublicUser(user),
-    name: user?.name || 'Unknown',
+    name: user?.name || 'Bilinmiyor',
     email: user?.email || '',
     avatar: user?.avatar || null,
     currentWeight: latest?.weight ?? student.startWeight ?? null,
@@ -45,15 +46,15 @@ async function hydrate(student) {
 export async function listStudents(trainerId, { search = '', status = 'all', sort = 'name' } = {}) {
   const rows = await studentsRepo.findAll({ where: { trainerId } });
   let students = await Promise.all(rows.map(hydrate));
-  const term = search.trim().toLowerCase();
+  const term = searchKey(search.trim());
   if (term) {
     students = students.filter(
-      (s) => s.name.toLowerCase().includes(term) || s.email.includes(term) || (s.goal || '').toLowerCase().includes(term),
+      (s) => searchKey(s.name).includes(term) || searchKey(s.email).includes(term) || searchKey(s.goal).includes(term),
     );
   }
   if (status !== 'all') students = students.filter((s) => s.status === status);
   const sorters = {
-    name: (a, b) => a.name.localeCompare(b.name),
+    name: (a, b) => a.name.localeCompare(b.name, 'tr'),
     newest: (a, b) => b.joinedAt.localeCompare(a.joinedAt),
     oldest: (a, b) => a.joinedAt.localeCompare(b.joinedAt),
   };
@@ -86,7 +87,7 @@ function studentFields(data) {
 
 export async function createStudent(trainerId, data) {
   const email = data.email.trim().toLowerCase();
-  if (await isEmailTaken(email)) throw new Error('A user with this email already exists.');
+  if (await isEmailTaken(email)) throw new Error('Bu e-posta ile kayıtlı bir kullanıcı zaten var.');
 
   const user = await usersRepo.insert({
     role: ROLES.student,
@@ -113,18 +114,18 @@ export async function createStudent(trainerId, data) {
       arm: null,
       leg: null,
       hip: null,
-      note: 'Initial weight',
+      note: 'Başlangıç kilosu',
     });
   }
-  await logActivity({ trainerId, studentId: student.id, type: 'student_added', text: `${user.name} joined as a new student` });
+  await logActivity({ trainerId, studentId: student.id, type: 'student_added', text: `${user.name} yeni öğrenci olarak katıldı` });
   return hydrate(student);
 }
 
 export async function updateStudent(studentId, data) {
   const student = await studentsRepo.findById(studentId);
-  if (!student) throw new Error('Student not found.');
+  if (!student) throw new Error('Öğrenci bulunamadı.');
   const email = data.email.trim().toLowerCase();
-  if (await isEmailTaken(email, student.userId)) throw new Error('A user with this email already exists.');
+  if (await isEmailTaken(email, student.userId)) throw new Error('Bu e-posta ile kayıtlı bir kullanıcı zaten var.');
   const userPatch = { name: data.name.trim(), email, avatar: data.avatar ?? null };
   if (data.password) userPatch.password = data.password;
   await usersRepo.update(student.userId, userPatch);

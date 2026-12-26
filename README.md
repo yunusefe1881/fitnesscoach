@@ -160,5 +160,5 @@ UI (pages, components)  ──>  services (business logic)  ──>  repositorie
 - LocalStorage is **not secure, not shared between devices or browsers, and not synchronized**. Passwords are stored in plain text, and roles are enforced only in the front end. A real backend must hash passwords and enforce access control on the server.
 - No real-time push: messages appear when the page reloads its data. Open tabs in the same browser sync automatically.
 - Profile photos are stored as small data URLs (~20–40 KB each). Storage is limited to about 5 MB per browser.
-- The UI is in English, with no internationalization yet.
+- The UI is in Turkish only, with no internationalization yet.
 - Future features (invitation codes, progress photos) are not implemented. The schema and service layer are ready for them. Basic workout history is already included.

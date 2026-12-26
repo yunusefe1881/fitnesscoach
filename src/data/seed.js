@@ -4,6 +4,7 @@
  */
 import * as repos from './repositories.js';
 import { addDays, toISODate, todayISO, weekdayIndex } from '../utils/date.js';
+import { formatWeight } from '../utils/format.js';
 import { generateId } from '../utils/id.js';
 
 const DEMO_PASSWORD = 'demo123';
@@ -30,126 +31,126 @@ const ex = (name, sets, reps, weight, rest, description = '') => ({ name, sets, 
 
 const PROGRAM_TEMPLATES = {
   fullBody: {
-    name: 'Full Body Fat Loss',
-    description: 'Three full-body sessions per week focused on compound lifts and conditioning.',
+    name: 'Tüm Vücut Yağ Yakımı',
+    description: 'Bileşik hareketlere ve kondisyona odaklanan, haftada üç tüm vücut antrenmanı.',
     days: [
       {
         offset: 0,
-        name: 'Full Body A',
+        name: 'Tüm Vücut A',
         exercises: [
-          ex('Goblet Squat', 3, '12', 20, 90, 'Keep chest up, sit between the hips.'),
-          ex('Dumbbell Bench Press', 3, '12', 16, 90, 'Control the eccentric, 2 seconds down.'),
-          ex('Seated Cable Row', 3, '12', 35, 75, 'Squeeze shoulder blades at the end of each rep.'),
-          ex('Glute Bridge', 3, '15', 30, 60, 'Pause 1 second at the top.'),
-          ex('Plank', 3, '45 sec', 0, 45, 'Brace the core, neutral spine.'),
+          ex('Goblet Squat', 3, '12', 20, 90, 'Göğsünü dik tut, kalçalarının arasına otur.'),
+          ex('Dumbbell Press', 3, '12', 16, 90, 'İnişi kontrol et, 2 saniyede indir.'),
+          ex('Seated Cable Row', 3, '12', 35, 75, 'Her tekrarın sonunda kürek kemiklerini sık.'),
+          ex('Glute Bridge', 3, '15', 30, 60, 'En üst noktada 1 saniye bekle.'),
+          ex('Floor Plank', 3, '45 sn', 0, 45, 'Karın bölgeni sık, omurganı nötr tut.'),
         ],
       },
       {
         offset: 2,
-        name: 'Full Body B',
+        name: 'Tüm Vücut B',
         exercises: [
-          ex('Romanian Deadlift', 3, '10', 40, 90, 'Hinge at the hips, soft knees.'),
-          ex('Push-ups', 3, '12', 0, 60, 'Elevate hands if needed to keep full range.'),
-          ex('Lat Pulldown', 3, '12', 35, 75, 'Pull elbows down towards the ribs.'),
-          ex('Reverse Lunge', 3, '10 / leg', 10, 75, 'Dumbbell in each hand.'),
-          ex('Dead Bug', 3, '12', 0, 45, 'Lower back stays glued to the floor.'),
+          ex('Romanian Deadlift', 3, '10', 40, 90, 'Kalçadan katlan, dizlerin hafif bükülü olsun.'),
+          ex('Push Up', 3, '12', 0, 60, 'Tam hareket açıklığı için gerekirse ellerini yükselt.'),
+          ex('Lat Pulldown', 3, '12', 35, 75, 'Dirseklerini kaburgalarına doğru çek.'),
+          ex('Alternated Reverse Lunge', 3, '10 / bacak', 10, 75, 'Her iki elde birer dambıl.'),
+          ex('Dead Bug', 3, '12', 0, 45, 'Belin yere yapışık kalsın.'),
         ],
       },
       {
         offset: 4,
-        name: 'Conditioning',
+        name: 'Kondisyon',
         exercises: [
-          ex('Rowing Machine', 1, '20 min', 0, 60, 'Steady pace, ~24 strokes/min.'),
-          ex('Kettlebell Swing', 4, '15', 16, 60, 'Explosive hip drive.'),
-          ex('Box Step-up', 3, '12 / leg', 10, 60),
-          ex('Battle Ropes', 4, '30 sec', 0, 45, 'Alternating waves.'),
+          ex('Assault Bike', 1, '20 dk', 0, 60, 'Sabit tempoda devam et.'),
+          ex('Burpees', 4, '15', 0, 60, 'Tempoyu koru, yere yumuşak in.'),
+          ex('Alternated Lunge', 3, '12 / bacak', 10, 60),
+          ex('Alternating Wave', 4, '30 sn', 0, 45, 'Dönüşümlü dalgalar.'),
         ],
       },
     ],
   },
   upperLower: {
-    name: 'Upper / Lower Hypertrophy',
-    description: 'Four-day split with progressive overload. Add 2.5 kg when all sets hit the top of the rep range.',
+    name: 'Üst / Alt Vücut Hipertrofi',
+    description: 'Kademeli yük artışlı dört günlük program. Tüm setlerde tekrar aralığının üst sınırına ulaşınca 2,5 kg ekle.',
     days: [
       {
         offset: 0,
-        name: 'Upper Body A',
+        name: 'Üst Vücut A',
         exercises: [
-          ex('Barbell Bench Press', 4, '8', 60, 120, 'Retract scapula, feet planted.'),
+          ex('Bench Press', 4, '8', 60, 120, 'Kürek kemiklerini geri çek, ayakların yere sağlam bassın.'),
           ex('Barbell Row', 4, '8', 50, 120),
           ex('Overhead Press', 3, '10', 35, 90),
           ex('Lat Pulldown', 3, '12', 45, 75),
-          ex('Biceps Curl', 3, '12', 12, 60),
+          ex('Dumbbell Curl', 3, '12', 12, 60),
           ex('Triceps Pushdown', 3, '12', 20, 60),
         ],
       },
       {
         offset: 1,
-        name: 'Lower Body A',
+        name: 'Alt Vücut A',
         exercises: [
-          ex('Back Squat', 4, '8', 80, 150, 'Depth to parallel or below.'),
+          ex('Barbell Back Squat', 4, '8', 80, 150, 'Paralele veya daha aşağıya in.'),
           ex('Romanian Deadlift', 3, '10', 60, 120),
-          ex('Walking Lunges', 3, '12 / leg', 16, 90),
-          ex('Lying Leg Curl', 3, '12', 35, 60),
+          ex('Dumbbell Lunge', 3, '12 / bacak', 16, 90),
+          ex('Leg Curl', 3, '12', 35, 60),
           ex('Standing Calf Raise', 4, '15', 40, 45),
         ],
       },
       {
         offset: 3,
-        name: 'Upper Body B',
+        name: 'Üst Vücut B',
         exercises: [
-          ex('Incline Dumbbell Press', 4, '10', 22, 90),
-          ex('Pull-ups', 4, '8', 0, 120, 'Use band assistance if needed.'),
+          ex('Incline Bench Press', 4, '10', 45, 90),
+          ex('Chin Up', 4, '8', 0, 120, 'Gerekirse direnç bandı desteği kullan.'),
           ex('Seated Cable Row', 3, '12', 50, 75),
           ex('Lateral Raise', 3, '15', 8, 45),
-          ex('Face Pull', 3, '15', 15, 45),
+          ex('Face Pulls', 3, '15', 15, 45),
         ],
       },
       {
         offset: 4,
-        name: 'Lower Body B',
+        name: 'Alt Vücut B',
         exercises: [
-          ex('Deadlift', 4, '5', 100, 180, 'Reset each rep, neutral spine.'),
+          ex('Barbell Deadlift', 4, '5', 100, 180, 'Her tekrarda yeniden pozisyon al, omurganı nötr tut.'),
           ex('Leg Press', 3, '12', 140, 90),
-          ex('Bulgarian Split Squat', 3, '10 / leg', 14, 90),
+          ex('Bulgarian Split Squat', 3, '10 / bacak', 14, 90),
           ex('Hip Thrust', 3, '12', 70, 75),
-          ex('Hanging Leg Raise', 3, '12', 0, 60),
+          ex('Decline Leg Raises', 3, '12', 0, 60),
         ],
       },
     ],
   },
   strength: {
-    name: 'Push / Pull / Legs Strength',
-    description: 'Strength-focused PPL with low reps on main lifts.',
+    name: 'İtiş / Çekiş / Bacak Güç',
+    description: 'Ana hareketlerde düşük tekrarlı, güç odaklı itiş / çekiş / bacak programı.',
     days: [
       {
         offset: 0,
-        name: 'Push',
+        name: 'İtiş',
         exercises: [
-          ex('Barbell Bench Press', 5, '5', 45, 150),
+          ex('Bench Press', 5, '5', 45, 150),
           ex('Overhead Press', 4, '6', 30, 120),
-          ex('Dips', 3, '8', 0, 90),
+          ex('Assisted Triceps Dips', 3, '8', 0, 90),
           ex('Lateral Raise', 3, '15', 6, 45),
         ],
       },
       {
         offset: 1,
-        name: 'Pull',
+        name: 'Çekiş',
         exercises: [
-          ex('Deadlift', 5, '3', 90, 180),
-          ex('Pull-ups', 4, '6', 0, 120),
+          ex('Barbell Deadlift', 5, '3', 90, 180),
+          ex('Chin Up', 4, '6', 0, 120),
           ex('Barbell Row', 3, '8', 40, 90),
-          ex('Hammer Curl', 3, '12', 10, 60),
+          ex('Dumbbell Hammer Curl', 3, '12', 10, 60),
         ],
       },
       {
         offset: 3,
-        name: 'Legs',
+        name: 'Bacak',
         exercises: [
-          ex('Back Squat', 5, '5', 70, 180),
-          ex('Front Squat', 3, '6', 50, 120),
+          ex('Barbell Back Squat', 5, '5', 70, 180),
+          ex('Barbell Front Squat', 3, '6', 50, 120),
           ex('Hip Thrust', 3, '10', 80, 90),
-          ex('Nordic Curl', 3, '6', 0, 90),
+          ex('Leg Curl', 3, '10', 30, 90),
         ],
       },
     ],
@@ -161,123 +162,123 @@ const NUTRITION_TEMPLATE = [
     category: 'breakfast',
     time: '07:30',
     items: [
-      ['Oatmeal', '80 g', 303, 10.5, 54, 5.5],
-      ['Greek yogurt', '150 g', 146, 15, 6, 7],
-      ['Blueberries', '50 g', 29, 0.4, 7, 0.2],
+      ['Yulaf ezmesi', '80 g', 303, 10.5, 54, 5.5],
+      ['Süzme yoğurt', '150 g', 146, 15, 6, 7],
+      ['Yaban mersini', '50 g', 29, 0.4, 7, 0.2],
     ],
   },
   {
     category: 'snack',
     time: '10:30',
     items: [
-      ['Apple', '1 medium', 95, 0.5, 25, 0.3],
-      ['Almonds', '30 g', 174, 6, 6, 15],
+      ['Elma', '1 orta boy', 95, 0.5, 25, 0.3],
+      ['Badem', '30 g', 174, 6, 6, 15],
     ],
   },
   {
     category: 'lunch',
     time: '13:00',
     items: [
-      ['Grilled chicken breast', '150 g', 248, 46, 0, 5.4],
-      ['Brown rice (cooked)', '150 g', 167, 3.9, 35, 1.3],
-      ['Mixed salad', '1 bowl', 60, 2, 10, 1],
-      ['Olive oil', '1 tbsp', 119, 0, 0, 13.5],
+      ['Izgara tavuk göğsü', '150 g', 248, 46, 0, 5.4],
+      ['Esmer pirinç (pişmiş)', '150 g', 167, 3.9, 35, 1.3],
+      ['Karışık salata', '1 kase', 60, 2, 10, 1],
+      ['Zeytinyağı', '1 yemek kaşığı', 119, 0, 0, 13.5],
     ],
   },
   {
     category: 'preWorkout',
     time: '16:30',
     items: [
-      ['Banana', '1 medium', 105, 1.3, 27, 0.4],
-      ['Rice cakes', '2 pieces', 70, 1.4, 15, 0.5],
+      ['Muz', '1 orta boy', 105, 1.3, 27, 0.4],
+      ['Pirinç patlağı', '2 adet', 70, 1.4, 15, 0.5],
     ],
   },
   {
     category: 'postWorkout',
     time: '19:00',
     items: [
-      ['Whey protein', '1 scoop', 120, 24, 3, 1.5],
-      ['Semi-skimmed milk', '250 ml', 122, 8, 12, 4.8],
+      ['Whey protein', '1 ölçek', 120, 24, 3, 1.5],
+      ['Yarım yağlı süt', '250 ml', 122, 8, 12, 4.8],
     ],
   },
   {
     category: 'dinner',
     time: '20:30',
     items: [
-      ['Salmon fillet', '150 g', 312, 31, 0, 20],
-      ['Sweet potato', '200 g', 172, 3.2, 40, 0.2],
-      ['Steamed broccoli', '150 g', 51, 4.2, 10, 0.6],
+      ['Somon fileto', '150 g', 312, 31, 0, 20],
+      ['Tatlı patates', '200 g', 172, 3.2, 40, 0.2],
+      ['Buharda brokoli', '150 g', 51, 4.2, 10, 0.6],
     ],
   },
 ];
 
 const STUDENTS = [
   {
-    name: 'Emma Carter', email: 'emma@fitcoach.app', age: 28, height: 168, gender: 'female', goal: 'Fat loss',
+    name: 'Emma Carter', email: 'emma@fitcoach.app', age: 28, height: 168, gender: 'female', goal: 'Yağ yakma',
     phone: '+44 7700 900111', status: 'active', joinedDaysAgo: 84, startWeight: 72.4, currentWeight: 66.8,
-    program: 'fullBody', weightScale: 0.7, adherence: 0.9, today: 'none', plan: 'Fat Loss — 1,900 kcal', calories: 1900,
+    program: 'fullBody', weightScale: 0.7, adherence: 0.9, today: 'none', plan: 'Yağ Yakımı — 1.900 kcal', calories: 1900,
   },
   {
-    name: 'Daniel Reed', email: 'daniel@fitcoach.app', age: 34, height: 182, gender: 'male', goal: 'Muscle gain',
+    name: 'Daniel Reed', email: 'daniel@fitcoach.app', age: 34, height: 182, gender: 'male', goal: 'Kas kazanma',
     phone: '+44 7700 900222', status: 'active', joinedDaysAgo: 70, startWeight: 78.2, currentWeight: 81.9,
-    program: 'upperLower', weightScale: 1.1, adherence: 0.88, today: 'full', plan: 'Lean Bulk — 3,000 kcal', calories: 3000,
+    program: 'upperLower', weightScale: 1.1, adherence: 0.88, today: 'full', plan: 'Temiz Hacim — 3.000 kcal', calories: 3000,
   },
   {
-    name: 'Sofia Martinez', email: 'sofia@fitcoach.app', age: 25, height: 163, gender: 'female', goal: 'Strength',
+    name: 'Sofia Martinez', email: 'sofia@fitcoach.app', age: 25, height: 163, gender: 'female', goal: 'Güç',
     phone: '+44 7700 900333', status: 'active', joinedDaysAgo: 56, startWeight: 57.5, currentWeight: 58.6,
-    program: 'strength', weightScale: 0.8, adherence: 0.8, today: 'full', plan: 'Performance — 2,300 kcal', calories: 2300,
+    program: 'strength', weightScale: 0.8, adherence: 0.8, today: 'full', plan: 'Performans — 2.300 kcal', calories: 2300,
   },
   {
-    name: 'James Wilson', email: 'james@fitcoach.app', age: 41, height: 178, gender: 'male', goal: 'Weight loss',
+    name: 'James Wilson', email: 'james@fitcoach.app', age: 41, height: 178, gender: 'male', goal: 'Kilo verme',
     phone: '+44 7700 900444', status: 'paused', joinedDaysAgo: 63, startWeight: 96.0, currentWeight: 91.3,
-    program: 'upperLower', weightScale: 0.85, adherence: 0.45, today: 'none', plan: 'Weight Loss — 2,200 kcal', calories: 2200,
+    program: 'upperLower', weightScale: 0.85, adherence: 0.45, today: 'none', plan: 'Kilo Verme — 2.200 kcal', calories: 2200,
   },
   {
-    name: 'Mia Chen', email: 'mia@fitcoach.app', age: 30, height: 160, gender: 'female', goal: 'Toning',
+    name: 'Mia Chen', email: 'mia@fitcoach.app', age: 30, height: 160, gender: 'female', goal: 'Sıkılaşma',
     phone: '+44 7700 900555', status: 'active', joinedDaysAgo: 42, startWeight: 61.2, currentWeight: 58.9,
-    program: 'fullBody', weightScale: 0.55, adherence: 0.82, today: 'partial', plan: 'Recomposition — 1,800 kcal', calories: 1800,
+    program: 'fullBody', weightScale: 0.55, adherence: 0.82, today: 'partial', plan: 'Vücut Kompozisyonu — 1.800 kcal', calories: 1800,
   },
   {
-    name: 'Liam Turner', email: 'liam@fitcoach.app', age: 22, height: 185, gender: 'male', goal: 'General fitness',
+    name: 'Liam Turner', email: 'liam@fitcoach.app', age: 22, height: 185, gender: 'male', goal: 'Genel fitness',
     phone: '+44 7700 900666', status: 'active', joinedDaysAgo: 2, startWeight: 80.5, currentWeight: 80.5,
     program: null, weightScale: 1, adherence: 0, today: 'none', plan: null, calories: null,
   },
 ];
 
 const NOTES = {
-  'Emma Carter': ['Old left knee injury (2021) — avoid deep jumping lunges.', 'Very motivated, responds well to weekly check-ins.'],
-  'Daniel Reed': ['Ready to progress bench to 65 kg next block.'],
-  'Sofia Martinez': ['Competing in a local powerlifting meet in March. Peak block from February.'],
-  'James Wilson': ['Paused for 3 weeks due to work travel. Check in on return.', 'Lower back gets tight — extra mobility warm-up.'],
-  'Mia Chen': ['Prefers morning sessions. Vegetarian alternatives requested for dinner.'],
+  'Emma Carter': ['Eski sol diz sakatlığı (2021) — derin sıçramalı lunge yaptırma.', 'Çok motive, haftalık görüşmeler iyi sonuç veriyor.'],
+  'Daniel Reed': ['Sonraki blokta bench press 65 kg’a çıkarılabilir.'],
+  'Sofia Martinez': ['Mart ayında yerel bir powerlifting yarışmasına katılıyor. Zirve bloğu şubatta başlayacak.'],
+  'James Wilson': ['İş seyahati nedeniyle 3 hafta ara verdi. Dönüşünde görüş.', 'Bel bölgesi sertleşiyor — ısınmada ek mobilite çalışması.'],
+  'Mia Chen': ['Sabah antrenmanlarını tercih ediyor. Akşam yemeği için vejetaryen alternatif istedi.'],
 };
 
 const CONVERSATIONS = {
   'Emma Carter': [
-    ['student', 'Hi Alex! Finished Full Body B yesterday, the RDLs felt much better.', 26],
-    ['trainer', 'Great work Emma! Keep the same weight for one more week, then we bump it up.', 25],
-    ['student', 'Sounds good. Should I log my measurements on Sunday or Monday?', 3],
-    ['trainer', 'Sunday morning, before breakfast — same conditions every week.', 2.5],
-    ['student', 'Quick question: can I swap the salmon for tuna at dinner?', 0.6, 'unread'],
+    ['student', 'Merhaba Alex! Dün Tüm Vücut B’yi bitirdim, Romanian Deadlift çok daha iyi hissettirdi.', 26],
+    ['trainer', 'Harika iş Emma! Bir hafta daha aynı ağırlıkla devam et, sonra artırırız.', 25],
+    ['student', 'Tamamdır. Ölçümlerimi pazar mı pazartesi mi gireyim?', 3],
+    ['trainer', 'Pazar sabahı, kahvaltıdan önce — her hafta aynı koşullarda.', 2.5],
+    ['student', 'Kısa bir soru: akşam yemeğinde somon yerine ton balığı yiyebilir miyim?', 0.6, 'unread'],
   ],
   'Daniel Reed': [
-    ['trainer', 'Daniel, your squat numbers are climbing nicely. How is recovery?', 30],
-    ['student', 'Recovery is good, sleeping ~8h. Legs were sore after Lower A though.', 29],
-    ['trainer', "That's expected with the volume. Keep protein high and stay on plan.", 28],
+    ['trainer', 'Daniel, squat ağırlıkların güzel artıyor. Toparlanman nasıl?', 30],
+    ['student', 'Toparlanmam iyi, ~8 saat uyuyorum. Yine de Alt Vücut A’dan sonra bacaklarım ağrıdı.', 29],
+    ['trainer', 'Bu hacimde beklenen bir şey. Proteini yüksek tut ve plana sadık kal.', 28],
   ],
   'Sofia Martinez': [
-    ['student', 'Can we add some accessory work for my lockout?', 50],
-    ['trainer', "Yes — I'll add board presses to Push day next week.", 48],
+    ['student', 'Kilitleme aşamam için yardımcı hareketler ekleyebilir miyiz?', 50],
+    ['trainer', 'Evet — haftaya İtiş gününe board press ekleyeceğim.', 48],
   ],
   'James Wilson': [
-    ['trainer', 'Hope the trip is going well James. Try to get some walks in!', 120],
-    ['student', 'Thanks! Back next week, ready to restart.', 96],
+    ['trainer', 'Umarım seyahatin iyi geçiyordur James. Fırsat buldukça yürüyüş yap!', 120],
+    ['student', 'Teşekkürler! Haftaya dönüyorum, yeniden başlamaya hazırım.', 96],
   ],
   'Mia Chen': [
-    ['student', "Morning! I started today's session but had to stop early, will finish tonight.", 1.2, 'unread'],
-    ['student', 'Also, any vegetarian swap for the chicken at lunch?', 1, 'unread'],
+    ['student', 'Günaydın! Bugünkü antrenmana başladım ama erken bırakmam gerekti, akşam tamamlayacağım.', 1.2, 'unread'],
+    ['student', 'Bir de öğle yemeğindeki tavuk yerine vejetaryen bir seçenek var mı?', 1, 'unread'],
   ],
-  'Liam Turner': [['trainer', "Welcome aboard Liam! I'll have your program ready within 48 hours.", 40]],
+  'Liam Turner': [['trainer', 'Aramıza hoş geldin Liam! Programın 48 saat içinde hazır olacak.', 40]],
 };
 
 export function seedDatabase() {
@@ -303,7 +304,7 @@ export function seedDatabase() {
     email: 'trainer@fitcoach.app',
     password: DEMO_PASSWORD,
     avatar: null,
-    title: 'Head Coach · NSCA-CPT',
+    title: 'Baş Antrenör · NSCA-CPT',
   }, addDays(today, -400).toISOString());
   tables.users.push(trainer);
 
@@ -321,7 +322,7 @@ export function seedDatabase() {
 
     tables.activities.push(stamp({
       id: generateId('act'), trainerId: trainer.id, studentId, type: 'student_added',
-      text: `${spec.name} joined as a new student`,
+      text: `${spec.name} yeni öğrenci olarak katıldı`,
     }, atDate(joinedAt, 10)));
 
     // ---- Measurements: weekly, trending from start to current weight -------
@@ -340,7 +341,7 @@ export function seedDatabase() {
         arm: round((female ? 29 : 35) + delta * 0.12 + (random() - 0.5) * 0.3),
         leg: round((female ? 56 : 59) + delta * 0.3),
         hip: round((female ? 102 : 101) + delta * 0.6),
-        note: w === 0 ? 'Initial assessment' : '',
+        note: w === 0 ? 'İlk değerlendirme' : '',
       }, atDate(date, 8, 15)));
     }
 
@@ -403,7 +404,7 @@ export function seedDatabase() {
           if (back <= 4) {
             tables.activities.push(stamp({
               id: generateId('act'), trainerId: trainer.id, studentId, type: 'workout_completed',
-              text: `${spec.name} completed “${day.name}”`,
+              text: `${spec.name}, “${day.name}” antrenmanını tamamladı`,
             }, completedAt));
           }
         }
@@ -415,7 +416,7 @@ export function seedDatabase() {
       const planId = generateId('npl');
       tables.nutritionPlans.push(stamp({
         id: planId, studentId, trainerId: trainer.id, name: spec.plan, targetCalories: spec.calories,
-        notes: 'Drink at least 2.5 L of water per day. Swap foods within the same group if needed.', isActive: true,
+        notes: 'Günde en az 2,5 L su iç. Gerekirse aynı gruptaki besinleri birbiriyle değiştir.', isActive: true,
       }, atDate(joinedAt, 13)));
       const meals = NUTRITION_TEMPLATE.map((meal, position) => {
         const mealId = generateId('mel');
@@ -469,7 +470,7 @@ export function seedDatabase() {
       const user = tables.users.find((u) => u.id === student.userId);
       tables.activities.push(stamp({
         id: generateId('act'), trainerId: trainer.id, studentId: student.id, type: 'measurement_added',
-        text: `${user.name} logged new measurements (${m.weight} kg)`,
+        text: `${user.name} yeni ölçüm kaydetti (${formatWeight(m.weight)})`,
       }, m.createdAt));
     });
 

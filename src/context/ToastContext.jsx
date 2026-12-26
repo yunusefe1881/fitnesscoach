@@ -37,7 +37,7 @@ export function ToastProvider({ children }) {
             <div key={t.id} className={`toast toast--${t.type}`}>
               <Icon size={18} />
               <span>{t.message}</span>
-              <button className="toast__close" onClick={() => dismiss(t.id)} aria-label="Dismiss">
+              <button className="toast__close" onClick={() => dismiss(t.id)} aria-label="Kapat">
                 <X size={14} />
               </button>
             </div>

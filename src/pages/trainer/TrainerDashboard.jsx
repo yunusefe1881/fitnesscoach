@@ -46,16 +46,16 @@ export default function TrainerDashboard() {
   const query = useQuery(() => getTrainerDashboard(user.id), [user.id]);
   const [adding, setAdding] = useState(false);
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const greeting = hour < 12 ? 'Günaydın' : hour < 18 ? 'İyi günler' : 'İyi akşamlar';
 
   return (
     <>
       <PageHeader
         title={`${greeting}, ${user.name.split(' ')[0]}`}
-        description="Here is what is happening with your students today."
+        description="Öğrencilerinizin bugünkü durumu."
         actions={
           <Button icon={UserPlus} onClick={() => setAdding(true)}>
-            Add student
+            Öğrenci ekle
           </Button>
         }
       />
@@ -63,17 +63,17 @@ export default function TrainerDashboard() {
         {(d) => (
           <>
             <div className="grid grid-4">
-              <StatCard label="Total students" value={d.totalStudents} icon={Users} meta={`${d.totalStudents - d.activeStudents} paused or inactive`} />
-              <StatCard label="Active students" value={d.activeStudents} icon={UserCheck} tone="info" meta={`${d.totalStudents ? Math.round((d.activeStudents / d.totalStudents) * 100) : 0}% of roster`} />
-              <StatCard label="Workouts completed today" value={d.completedToday} icon={CheckCircle2} meta="Full sessions finished" />
-              <StatCard label="Unread messages" value={d.unreadCount} icon={MessageSquare} tone="orange" meta={d.unreadCount ? 'Waiting for your reply' : 'All caught up'} />
+              <StatCard label="Toplam öğrenci" value={d.totalStudents} icon={Users} meta={`${d.totalStudents - d.activeStudents} ara vermiş veya pasif`} />
+              <StatCard label="Aktif öğrenci" value={d.activeStudents} icon={UserCheck} tone="info" meta={`Aktif oranı: %${d.totalStudents ? Math.round((d.activeStudents / d.totalStudents) * 100) : 0}`} />
+              <StatCard label="Bugün tamamlanan antrenman" value={d.completedToday} icon={CheckCircle2} meta="Eksiksiz tamamlananlar" />
+              <StatCard label="Okunmamış mesaj" value={d.unreadCount} icon={MessageSquare} tone="orange" meta={d.unreadCount ? 'Yanıtınızı bekliyor' : 'Tüm mesajlar okundu'} />
             </div>
 
             <div className="grid grid-main-side">
               <Card flush>
                 <CardHeader
-                  title="Needs attention"
-                  subtitle="Active students behind on this week's program"
+                  title="İlgi bekleyenler"
+                  subtitle="Bu haftaki programın gerisinde kalan aktif öğrenciler"
                   icon={AlertTriangle}
                   action={<Badge tone={d.behind.length ? 'warning' : 'success'}>{d.behind.length}</Badge>}
                 />
@@ -88,7 +88,7 @@ export default function TrainerDashboard() {
                             <div className="list-item__meta">{reason}</div>
                           </div>
                           {due > 0 && (
-                            <span className="text-sm nums muted" title="Completed / due so far this week">
+                            <span className="text-sm nums muted" title="Bu hafta tamamlanan / şu ana kadar planlanan">
                               {completed}/{due}
                             </span>
                           )}
@@ -97,17 +97,17 @@ export default function TrainerDashboard() {
                       ))}
                     </div>
                   ) : (
-                    <EmptyState icon={CheckCircle2} compact title="Everyone is on track" description="No active student is behind on their program this week." />
+                    <EmptyState icon={CheckCircle2} compact title="Herkes yolunda" description="Bu hafta programının gerisinde kalan aktif öğrenci yok." />
                   )}
                 </div>
               </Card>
 
               <Card flush>
                 <CardHeader
-                  title="Latest messages"
-                  subtitle={d.unreadCount ? `${d.unreadCount} unread` : 'All read'}
+                  title="Son mesajlar"
+                  subtitle={d.unreadCount ? `${d.unreadCount} okunmamış` : 'Tümü okundu'}
                   icon={MessageSquare}
-                  action={<Link to="/trainer/messages"><Button variant="ghost" size="sm">Open inbox</Button></Link>}
+                  action={<Link to="/trainer/messages"><Button variant="ghost" size="sm">Mesajları aç</Button></Link>}
                 />
                 <div className="card__body">
                   {d.recentMessages.length ? (
@@ -122,12 +122,12 @@ export default function TrainerDashboard() {
                             </div>
                             <div className="list-item__meta truncate" style={{ color: m.readAt ? undefined : 'var(--text-1)' }}>{m.content}</div>
                           </div>
-                          {!m.readAt && <span className="nav-link__badge" style={{ minWidth: 8, height: 8, padding: 0 }} aria-label="Unread" />}
+                          {!m.readAt && <span className="nav-link__badge" style={{ minWidth: 8, height: 8, padding: 0 }} aria-label="Okunmadı" />}
                         </Link>
                       ))}
                     </div>
                   ) : (
-                    <EmptyState icon={MessageSquare} compact title="No messages yet" />
+                    <EmptyState icon={MessageSquare} compact title="Henüz mesaj yok" />
                   )}
                 </div>
               </Card>
@@ -136,9 +136,9 @@ export default function TrainerDashboard() {
             <div className="grid grid-main-side">
               <Card flush>
                 <CardHeader
-                  title="Recently added students"
+                  title="Son eklenen öğrenciler"
                   icon={Users}
-                  action={<Link to="/trainer/students"><Button variant="ghost" size="sm">View all</Button></Link>}
+                  action={<Link to="/trainer/students"><Button variant="ghost" size="sm">Tümünü gör</Button></Link>}
                 />
                 <div className="card__body">
                   {d.recentStudents.length ? (
@@ -146,11 +146,11 @@ export default function TrainerDashboard() {
                       <table className="table table--clickable">
                         <thead>
                           <tr>
-                            <th>Student</th>
-                            <th>Goal</th>
-                            <th>Weight</th>
-                            <th>Joined</th>
-                            <th>Status</th>
+                            <th>Öğrenci</th>
+                            <th>Hedef</th>
+                            <th>Kilo</th>
+                            <th>Katılım</th>
+                            <th>Durum</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -177,16 +177,16 @@ export default function TrainerDashboard() {
                     <EmptyState
                       icon={Users}
                       compact
-                      title="No students yet"
-                      description="Add your first student to start building programs."
-                      action={<Button size="sm" icon={UserPlus} onClick={() => setAdding(true)}>Add student</Button>}
+                      title="Henüz öğrenci yok"
+                      description="Program oluşturmaya başlamak için ilk öğrencinizi ekleyin."
+                      action={<Button size="sm" icon={UserPlus} onClick={() => setAdding(true)}>Öğrenci ekle</Button>}
                     />
                   )}
                 </div>
               </Card>
 
               <Card flush>
-                <CardHeader title="Recent activity" icon={Activity} />
+                <CardHeader title="Son etkinlikler" icon={Activity} />
                 <div className="card__body">
                   {d.activities.length ? (
                     d.activities.map((a) => {
@@ -205,7 +205,7 @@ export default function TrainerDashboard() {
                       );
                     })
                   ) : (
-                    <EmptyState icon={Activity} compact title="No activity yet" />
+                    <EmptyState icon={Activity} compact title="Henüz etkinlik yok" />
                   )}
                 </div>
               </Card>

@@ -11,13 +11,13 @@ const STATUS_ICON = {
   rest: Moon,
 };
 const STATUS_TEXT = {
-  completed: 'Completed',
-  missed: 'Missed',
-  partial: 'Partially done',
-  'in-progress': 'In progress',
-  today: 'Today',
-  upcoming: 'Upcoming',
-  rest: 'Rest day',
+  completed: 'Tamamlandı',
+  missed: 'Kaçırıldı',
+  partial: 'Kısmen yapıldı',
+  'in-progress': 'Devam ediyor',
+  today: 'Bugün',
+  upcoming: 'Yaklaşan',
+  rest: 'Dinlenme günü',
 };
 
 /** Seven-day overview. Pass `onSelect` to make days clickable. */
@@ -40,7 +40,7 @@ export function WeekStrip({ days, selectedDate, onSelect }) {
             <span className="week-day__dot">
               <Icon size={13} strokeWidth={3} />
             </span>
-            <span className="week-day__label truncate">{d.day ? d.day.name : 'Rest'}</span>
+            <span className="week-day__label truncate">{d.day ? d.day.name : 'Dinlenme'}</span>
           </Tag>
         );
       })}

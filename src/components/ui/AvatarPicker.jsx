@@ -8,13 +8,13 @@ const MAX_SIZE = 256;
 /** Downscales an image file to a small JPEG data URL (keeps LocalStorage small). */
 function resizeImage(file) {
   return new Promise((resolve, reject) => {
-    if (!file.type.startsWith('image/')) return reject(new Error('Please choose an image file.'));
-    if (file.size > 8 * 1024 * 1024) return reject(new Error('Image must be smaller than 8 MB.'));
+    if (!file.type.startsWith('image/')) return reject(new Error('Lütfen bir görsel dosyası seçin.'));
+    if (file.size > 8 * 1024 * 1024) return reject(new Error('Görsel 8 MB’tan küçük olmalı.'));
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Could not read the file.'));
+    reader.onerror = () => reject(new Error('Dosya okunamadı.'));
     reader.onload = () => {
       const img = new Image();
-      img.onerror = () => reject(new Error('Unsupported image.'));
+      img.onerror = () => reject(new Error('Desteklenmeyen görsel.'));
       img.onload = () => {
         const scale = Math.min(1, MAX_SIZE / Math.max(img.width, img.height));
         const canvas = document.createElement('canvas');
@@ -51,11 +51,11 @@ export function AvatarPicker({ name, value, onChange }) {
       <div className="stack-sm">
         <div className="row">
           <Button variant="secondary" size="sm" icon={Camera} onClick={() => inputRef.current?.click()}>
-            {value ? 'Change photo' : 'Upload photo'}
+            {value ? 'Fotoğrafı değiştir' : 'Fotoğraf yükle'}
           </Button>
-          {value && <Button variant="ghost" size="sm" icon={Trash2} onClick={() => onChange(null)}>Remove</Button>}
+          {value && <Button variant="ghost" size="sm" icon={Trash2} onClick={() => onChange(null)}>Kaldır</Button>}
         </div>
-        <span className={error ? 'field__error' : 'field__hint'}>{error || 'JPG or PNG. Resized automatically.'}</span>
+        <span className={error ? 'field__error' : 'field__hint'}>{error || 'JPG veya PNG. Otomatik boyutlandırılır.'}</span>
       </div>
       <input ref={inputRef} type="file" accept="image/*" hidden onChange={handleFile} />
     </div>

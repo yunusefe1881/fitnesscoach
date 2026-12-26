@@ -5,24 +5,24 @@
  */
 const isEmpty = (v) => v === undefined || v === null || String(v).trim() === '';
 
-export const required = (message = 'This field is required') => (v) => (isEmpty(v) ? message : null);
+export const required = (message = 'Bu alan zorunludur') => (v) => (isEmpty(v) ? message : null);
 
 export const minLength = (n, message) => (v) =>
-  !isEmpty(v) && String(v).trim().length < n ? message || `Must be at least ${n} characters` : null;
+  !isEmpty(v) && String(v).trim().length < n ? message || `En az ${n} karakter olmalı` : null;
 
 export const maxLength = (n, message) => (v) =>
-  !isEmpty(v) && String(v).trim().length > n ? message || `Must be at most ${n} characters` : null;
+  !isEmpty(v) && String(v).trim().length > n ? message || `En fazla ${n} karakter olmalı` : null;
 
-export const email = (message = 'Enter a valid email address') => (v) =>
+export const email = (message = 'Geçerli bir e-posta adresi girin') => (v) =>
   !isEmpty(v) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v).trim()) ? message : null;
 
 export const number = ({ min, max, integer = false } = {}, message) => (v) => {
   if (isEmpty(v)) return null;
   const n = Number(v);
-  if (Number.isNaN(n)) return message || 'Must be a number';
-  if (integer && !Number.isInteger(n)) return message || 'Must be a whole number';
-  if (min !== undefined && n < min) return message || `Must be at least ${min}`;
-  if (max !== undefined && n > max) return message || `Must be at most ${max}`;
+  if (Number.isNaN(n)) return message || 'Sayı olmalı';
+  if (integer && !Number.isInteger(n)) return message || 'Tam sayı olmalı';
+  if (min !== undefined && n < min) return message || `En az ${min} olmalı`;
+  if (max !== undefined && n > max) return message || `En fazla ${max} olmalı`;
   return null;
 };
 

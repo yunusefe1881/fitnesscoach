@@ -16,22 +16,23 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useQuery } from '../../hooks/useQuery.js';
 import { getUnreadCount } from '../../services/messageService.js';
 import { Avatar, Button } from '../ui/index.js';
+import { ROLE_LABELS } from '../../constants.js';
 import { formatDate } from '../../utils/date.js';
 
 const NAV = {
   trainer: [
-    { to: '/trainer', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/trainer/students', label: 'Students', icon: Users },
-    { to: '/trainer/messages', label: 'Messages', icon: MessageSquare, badge: 'unread' },
-    { to: '/trainer/settings', label: 'Settings', icon: Settings },
+    { to: '/trainer', label: 'Panel', icon: LayoutDashboard, end: true },
+    { to: '/trainer/students', label: 'Öğrenciler', icon: Users },
+    { to: '/trainer/messages', label: 'Mesajlar', icon: MessageSquare, badge: 'unread' },
+    { to: '/trainer/settings', label: 'Ayarlar', icon: Settings },
   ],
   student: [
-    { to: '/student', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/student/workouts', label: 'Workouts', icon: Dumbbell },
-    { to: '/student/nutrition', label: 'Nutrition', icon: Apple },
-    { to: '/student/progress', label: 'Progress', icon: LineChart },
-    { to: '/student/messages', label: 'Messages', icon: MessageSquare, badge: 'unread' },
-    { to: '/student/settings', label: 'Settings', icon: Settings },
+    { to: '/student', label: 'Panel', icon: LayoutDashboard, end: true },
+    { to: '/student/workouts', label: 'Antrenmanlar', icon: Dumbbell },
+    { to: '/student/nutrition', label: 'Beslenme', icon: Apple },
+    { to: '/student/progress', label: 'Gelişim', icon: LineChart },
+    { to: '/student/messages', label: 'Mesajlar', icon: MessageSquare, badge: 'unread' },
+    { to: '/student/settings', label: 'Ayarlar', icon: Settings },
   ],
 };
 
@@ -43,7 +44,7 @@ export function Brand() {
       </span>
       <span>
         FitCoach
-        <span className="brand__sub">Trainer platform</span>
+        <span className="brand__sub">Eğitmen platformu</span>
       </span>
     </div>
   );
@@ -67,8 +68,8 @@ export default function AppLayout() {
     <div className="app-shell">
       <aside className={`sidebar ${open ? 'open' : ''}`}>
         <Brand />
-        <nav className="nav" aria-label="Main">
-          <span className="nav__label">{user.role === 'trainer' ? 'Coach workspace' : 'My training'}</span>
+        <nav className="nav" aria-label="Ana menü">
+          <span className="nav__label">{user.role === 'trainer' ? 'Eğitmen alanı' : 'Antrenmanım'}</span>
           {NAV[user.role].map(({ to, label, icon: Icon, end, badge }) => (
             <NavLink key={to} to={to} end={end} className="nav-link">
               <Icon size={18} />
@@ -81,16 +82,16 @@ export default function AppLayout() {
           <Avatar name={user.name} src={user.avatar} size={36} />
           <div className="grow">
             <div className="truncate" style={{ fontWeight: 600 }}>{user.name}</div>
-            <div className="text-xs subtle" style={{ textTransform: 'capitalize' }}>{user.role}</div>
+            <div className="text-xs subtle">{ROLE_LABELS[user.role]}</div>
           </div>
-          <Button variant="ghost" size="sm" iconOnly icon={LogOut} onClick={handleLogout} aria-label="Log out" title="Log out" />
+          <Button variant="ghost" size="sm" iconOnly icon={LogOut} onClick={handleLogout} aria-label="Çıkış yap" title="Çıkış yap" />
         </div>
       </aside>
       <div className={`sidebar-overlay ${open ? 'open' : ''}`} onClick={() => setOpen(false)} />
 
       <div className="main">
         <header className="topbar">
-          <Button variant="ghost" iconOnly icon={Menu} className="topbar__menu" onClick={() => setOpen(true)} aria-label="Open menu" />
+          <Button variant="ghost" iconOnly icon={Menu} className="topbar__menu" onClick={() => setOpen(true)} aria-label="Menüyü aç" />
           <span className="topbar__date">{formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
           <div style={{ marginLeft: 'auto' }} className="row">
             <Button
@@ -98,8 +99,8 @@ export default function AppLayout() {
               iconOnly
               icon={MessageSquare}
               onClick={() => navigate(`/${user.role}/messages`)}
-              aria-label="Messages"
-              title={unread.data ? `${unread.data} unread messages` : 'Messages'}
+              aria-label="Mesajlar"
+              title={unread.data ? `${unread.data} okunmamış mesaj` : 'Mesajlar'}
               style={{ position: 'relative' }}
             />
             <Avatar name={user.name} src={user.avatar} size={34} />

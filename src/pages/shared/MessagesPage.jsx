@@ -6,14 +6,16 @@ import { useToast } from '../../context/ToastContext.jsx';
 import { useQuery } from '../../hooks/useQuery.js';
 import { getConversations, getThread, markThreadRead, sendMessage } from '../../services/messageService.js';
 import { Avatar, Button, Card, EmptyState, Loader, PageHeader } from '../../components/ui/index.js';
+import { ROLE_LABELS } from '../../constants.js';
+import { searchKey } from '../../utils/format.js';
 import { formatDate, formatTime, relativeTime, toISODate, todayISO } from '../../utils/date.js';
 
 function dayLabel(iso) {
   const date = toISODate(iso);
-  if (date === todayISO()) return 'Today';
+  if (date === todayISO()) return 'Bugün';
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
-  if (date === toISODate(yesterday)) return 'Yesterday';
+  if (date === toISODate(yesterday)) return 'Dün';
   return formatDate(iso, { weekday: 'long', day: 'numeric', month: 'short' });
 }
 
@@ -53,15 +55,15 @@ function Thread({ user, contact, onBack }) {
   return (
     <div className="chat__thread">
       <div className="chat__thread-head">
-        {onBack && <Button variant="ghost" size="sm" iconOnly icon={ArrowLeft} className="chat__back" onClick={onBack} aria-label="Back to conversations" />}
+        {onBack && <Button variant="ghost" size="sm" iconOnly icon={ArrowLeft} className="chat__back" onClick={onBack} aria-label="Konuşmalara dön" />}
         <Avatar name={contact.name} src={contact.avatar} size={38} />
         <div className="grow">
           <div style={{ fontWeight: 600 }}>{contact.name}</div>
-          <div className="text-xs subtle" style={{ textTransform: 'capitalize' }}>{contact.role === 'trainer' ? contact.title || 'Trainer' : 'Student'}</div>
+          <div className="text-xs subtle">{(contact.role === 'trainer' && contact.title) || ROLE_LABELS[contact.role]}</div>
         </div>
         {user.role === 'trainer' && contact.studentId && (
           <Link to={`/trainer/students/${contact.studentId}`}>
-            <Button variant="secondary" size="sm" icon={UserRound}>Profile</Button>
+            <Button variant="secondary" size="sm" icon={UserRound}>Profil</Button>
           </Link>
         )}
       </div>
@@ -70,7 +72,7 @@ function Thread({ user, contact, onBack }) {
         {thread.loading && !thread.data ? (
           <Loader />
         ) : messages.length === 0 ? (
-          <EmptyState icon={MessageSquare} compact title="No messages yet" description={`Say hi to ${contact.name.split(' ')[0]} 👋`} />
+          <EmptyState icon={MessageSquare} compact title="Henüz mesaj yok" description={`${contact.name.split(' ')[0]} ile sohbeti başlatın 👋`} />
         ) : (
           messages.map((m, i) => {
             const mine = m.senderId === user.id;
@@ -84,9 +86,9 @@ function Thread({ user, contact, onBack }) {
                     {formatTime(m.createdAt)}
                     {mine &&
                       (m.readAt ? (
-                        <CheckCheck size={14} className="read" aria-label="Read" />
+                        <CheckCheck size={14} className="read" aria-label="Okundu" />
                       ) : (
-                        <Check size={14} aria-label="Sent, unread" />
+                        <Check size={14} aria-label="Gönderildi, okunmadı" />
                       ))}
                   </div>
                 </div>
@@ -103,7 +105,7 @@ function Thread({ user, contact, onBack }) {
           rows={1}
           value={text}
           maxLength={2000}
-          placeholder={`Message ${contact.name.split(' ')[0]}…`}
+          placeholder={`${contact.name.split(' ')[0]} için mesaj yazın…`}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
@@ -111,9 +113,9 @@ function Thread({ user, contact, onBack }) {
               send();
             }
           }}
-          aria-label="Message"
+          aria-label="Mesaj"
         />
-        <Button type="submit" iconOnly icon={Send} loading={sending} disabled={!text.trim()} aria-label="Send" />
+        <Button type="submit" iconOnly icon={Send} loading={sending} disabled={!text.trim()} aria-label="Gönder" />
       </form>
     </div>
   );
@@ -130,7 +132,7 @@ export default function MessagesPage() {
   const active = list.find((c) => c.contact.id === activeId);
 
   const filtered = useMemo(
-    () => list.filter((c) => c.contact.name.toLowerCase().includes(search.trim().toLowerCase())),
+    () => list.filter((c) => searchKey(c.contact.name).includes(searchKey(search.trim()))),
     [list, search],
   );
 
@@ -138,16 +140,16 @@ export default function MessagesPage() {
 
   return (
     <>
-      <PageHeader title="Messages" description={user.role === 'trainer' ? 'Chat with your students.' : 'Chat with your trainer.'} />
+      <PageHeader title="Mesajlar" description={user.role === 'trainer' ? 'Öğrencilerinizle mesajlaşın.' : 'Eğitmeninizle mesajlaşın.'} />
       {conversations.loading && !conversations.data ? (
         <Loader />
       ) : list.length === 0 ? (
         <Card>
           <EmptyState
             icon={MessageSquare}
-            title="No contacts yet"
-            description={user.role === 'trainer' ? 'Add a student to start a conversation.' : 'You are not connected to a trainer yet.'}
-            action={user.role === 'trainer' && <Link to="/trainer/students"><Button>Go to students</Button></Link>}
+            title="Henüz kişi yok"
+            description={user.role === 'trainer' ? 'Sohbet başlatmak için bir öğrenci ekleyin.' : 'Henüz bir eğitmene bağlı değilsiniz.'}
+            action={user.role === 'trainer' && <Link to="/trainer/students"><Button>Öğrencilere git</Button></Link>}
           />
         </Card>
       ) : (
@@ -156,7 +158,7 @@ export default function MessagesPage() {
             <div className="chat__search">
               <div className="input-icon">
                 <Search size={16} />
-                <input className="input input-sm" placeholder="Search conversations" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search conversations" />
+                <input className="input input-sm" placeholder="Konuşmalarda ara" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Konuşmalarda ara" />
               </div>
             </div>
             <div className="chat__contacts">
@@ -174,21 +176,21 @@ export default function MessagesPage() {
                     </div>
                     <div className="row-between">
                       <span className="chat-contact__preview truncate">
-                        {lastMessage ? `${lastMessage.senderId === user.id ? 'You: ' : ''}${lastMessage.content}` : 'No messages yet'}
+                        {lastMessage ? `${lastMessage.senderId === user.id ? 'Siz: ' : ''}${lastMessage.content}` : 'Henüz mesaj yok'}
                       </span>
                       {unread > 0 && <span className="unread-pill">{unread}</span>}
                     </div>
                   </div>
                 </button>
               ))}
-              {!filtered.length && <p className="text-sm subtle" style={{ padding: 16 }}>No matches.</p>}
+              {!filtered.length && <p className="text-sm subtle" style={{ padding: 16 }}>Eşleşme yok.</p>}
             </div>
           </div>
           {active ? (
             <Thread key={active.contact.id} user={user} contact={active.contact} onBack={user.role === 'trainer' ? () => select(null) : undefined} />
           ) : (
             <div className="chat__thread">
-              <EmptyState icon={MessageSquare} title="Select a conversation" description="Choose a contact on the left to view the message history." />
+              <EmptyState icon={MessageSquare} title="Bir konuşma seçin" description="Mesaj geçmişini görmek için soldan bir kişi seçin." />
             </div>
           )}
         </Card>

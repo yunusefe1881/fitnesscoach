@@ -2,8 +2,9 @@ import { Pencil, Trash2, Ruler } from 'lucide-react';
 import { CIRCUMFERENCE_FIELDS } from '../../../constants.js';
 import { Button, Delta, EmptyState } from '../../ui/index.js';
 import { formatDate } from '../../../utils/date.js';
+import { formatNumber } from '../../../utils/format.js';
 
-const cell = (v) => (v == null ? <span className="subtle">—</span> : v);
+const cell = (v) => (v == null ? <span className="subtle">—</span> : formatNumber(v));
 
 /** Measurement history, newest first, with change vs previous entry. */
 export function MeasurementTable({ rows, onEdit, onDelete, onAdd }) {
@@ -12,9 +13,9 @@ export function MeasurementTable({ rows, onEdit, onDelete, onAdd }) {
       <EmptyState
         icon={Ruler}
         compact
-        title="No measurements yet"
-        description="Log body weight and circumferences to start tracking progress."
-        action={onAdd && <Button size="sm" onClick={onAdd}>Log first measurement</Button>}
+        title="Henüz ölçüm yok"
+        description="Gelişimi takip etmeye başlamak için kilo ve çevre ölçülerini kaydedin."
+        action={onAdd && <Button size="sm" onClick={onAdd}>İlk ölçümü kaydet</Button>}
       />
     );
   }
@@ -24,13 +25,13 @@ export function MeasurementTable({ rows, onEdit, onDelete, onAdd }) {
       <table className="table">
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Weight (kg)</th>
-            <th>Change</th>
+            <th>Tarih</th>
+            <th>Kilo (kg)</th>
+            <th>Değişim</th>
             {CIRCUMFERENCE_FIELDS.map((f) => (
               <th key={f.key}>{f.label} (cm)</th>
             ))}
-            <th>Note</th>
+            <th>Not</th>
             {(onEdit || onDelete) && <th />}
           </tr>
         </thead>
@@ -41,7 +42,7 @@ export function MeasurementTable({ rows, onEdit, onDelete, onAdd }) {
               <tr key={row.id}>
                 <td>{formatDate(row.date)}</td>
                 <td style={{ fontWeight: 600 }}>{cell(row.weight)}</td>
-                <td>{previous ? <Delta value={row.weight - previous.weight} unit="kg" /> : <span className="subtle">Start</span>}</td>
+                <td>{previous ? <Delta value={row.weight - previous.weight} unit="kg" /> : <span className="subtle">Başlangıç</span>}</td>
                 {CIRCUMFERENCE_FIELDS.map((f) => (
                   <td key={f.key}>{cell(row[f.key])}</td>
                 ))}
@@ -49,8 +50,8 @@ export function MeasurementTable({ rows, onEdit, onDelete, onAdd }) {
                 {(onEdit || onDelete) && (
                   <td>
                     <div className="row" style={{ gap: 2, justifyContent: 'flex-end' }}>
-                      {onEdit && <Button variant="ghost" size="sm" iconOnly icon={Pencil} onClick={() => onEdit(row)} aria-label="Edit" />}
-                      {onDelete && <Button variant="ghost" size="sm" iconOnly icon={Trash2} onClick={() => onDelete(row)} aria-label="Delete" />}
+                      {onEdit && <Button variant="ghost" size="sm" iconOnly icon={Pencil} onClick={() => onEdit(row)} aria-label="Düzenle" />}
+                      {onDelete && <Button variant="ghost" size="sm" iconOnly icon={Trash2} onClick={() => onDelete(row)} aria-label="Sil" />}
                     </div>
                   </td>
                 )}

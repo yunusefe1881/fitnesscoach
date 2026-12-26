@@ -6,7 +6,7 @@ export default function ProgressPage() {
   const student = useCurrentStudent();
   return (
     <>
-      <PageHeader title="Progress" description="Log your body measurements and follow your progress over time." />
+      <PageHeader title="Gelişim" description="Vücut ölçülerinizi kaydedin ve zaman içindeki gelişiminizi takip edin." />
       <QueryBoundary query={student}>{(s) => s && <ProgressSection studentId={s.id} loggedByStudent />}</QueryBoundary>
     </>
   );

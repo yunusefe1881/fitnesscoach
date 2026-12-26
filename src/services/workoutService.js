@@ -41,18 +41,18 @@ export async function getActiveProgram(studentId) {
 // Program writes
 // ---------------------------------------------------------------------------
 export function validateProgram(program) {
-  if (!program.name?.trim()) throw new Error('Program name is required.');
-  if (!program.days?.length) throw new Error('Add at least one workout day.');
+  if (!program.name?.trim()) throw new Error('Program adı zorunludur.');
+  if (!program.days?.length) throw new Error('En az bir antrenman günü ekleyin.');
   const weekdays = program.days.map((d) => Number(d.weekday));
-  if (new Set(weekdays).size !== weekdays.length) throw new Error('Each workout day must be on a different weekday.');
+  if (new Set(weekdays).size !== weekdays.length) throw new Error('Her antrenman günü haftanın farklı bir gününde olmalı.');
   program.days.forEach((day, i) => {
-    if (!day.name?.trim()) throw new Error(`Workout day ${i + 1} needs a name.`);
-    if (!day.exercises?.length) throw new Error(`“${day.name}” needs at least one exercise.`);
+    if (!day.name?.trim()) throw new Error(`${i + 1}. antrenman gününe bir ad verin.`);
+    if (!day.exercises?.length) throw new Error(`“${day.name}” için en az bir egzersiz ekleyin.`);
     day.exercises.forEach((e, j) => {
-      if (!e.name?.trim()) throw new Error(`Exercise ${j + 1} in “${day.name}” needs a name.`);
-      if (!(Number(e.sets) >= 1)) throw new Error(`“${e.name}”: sets must be at least 1.`);
-      if (!String(e.reps ?? '').trim()) throw new Error(`“${e.name}”: repetitions are required.`);
-      if (Number(e.weight) < 0 || Number(e.restSeconds) < 0) throw new Error(`“${e.name}”: values cannot be negative.`);
+      if (!e.name?.trim()) throw new Error(`“${day.name}” içindeki ${j + 1}. egzersize bir ad verin.`);
+      if (!(Number(e.sets) >= 1)) throw new Error(`“${e.name}”: set sayısı en az 1 olmalı.`);
+      if (!String(e.reps ?? '').trim()) throw new Error(`“${e.name}”: tekrar sayısı zorunludur.`);
+      if (Number(e.weight) < 0 || Number(e.restSeconds) < 0) throw new Error(`“${e.name}”: değerler negatif olamaz.`);
     });
   });
 }
@@ -119,7 +119,7 @@ export async function saveProgram(input) {
       trainerId: program.trainerId,
       studentId: program.studentId,
       type: 'program_assigned',
-      text: `New workout program “${program.name}” assigned to ${user?.name}`,
+      text: `${user?.name} için yeni antrenman programı atandı: “${program.name}”`,
     });
   }
   return getProgram(program.id);
@@ -177,9 +177,9 @@ export async function getWorkoutForDate(studentId, date = todayISO(), program = 
  * completed the whole workout is automatically marked as completed.
  */
 export async function toggleExercise(studentId, exerciseId, date = todayISO()) {
-  if (date > todayISO()) throw new Error('You cannot complete a workout in the future.');
+  if (date > todayISO()) throw new Error('Gelecekteki bir antrenmanı tamamlayamazsınız.');
   const exercise = await exercisesRepo.findById(exerciseId);
-  if (!exercise) throw new Error('Exercise not found.');
+  if (!exercise) throw new Error('Egzersiz bulunamadı.');
 
   const existing = await exerciseLogsRepo.findOne({ studentId, exerciseId, date });
   if (existing) {
@@ -223,7 +223,7 @@ export async function toggleExercise(studentId, exerciseId, date = todayISO()) {
       trainerId: student?.trainerId,
       studentId,
       type: 'workout_completed',
-      text: `${user?.name} completed “${day?.name}”`,
+      text: `${user?.name}, “${day?.name}” antrenmanını tamamladı`,
     });
     return { completed: true, workoutCompleted: true };
   }
@@ -303,7 +303,7 @@ export async function getWorkoutHistory(studentId, limit = 20) {
       groups.set(key, {
         key,
         date: log.date,
-        dayName: session?.dayName || day?.name || 'Workout',
+        dayName: session?.dayName || day?.name || 'Antrenman',
         completed: Boolean(session),
         totalExercises: session?.exerciseCount ?? null,
         exercises: [],
@@ -336,7 +336,7 @@ export async function getTrainerWorkoutStats(trainerId) {
   for (const student of students.filter((s) => s.status === 'active')) {
     const program = await getActiveProgram(student.id);
     if (!program) {
-      behind.push({ student, reason: 'No program assigned', completed: 0, due: 0 });
+      behind.push({ student, reason: 'Program atanmamış', completed: 0, due: 0 });
       continue;
     }
     const week = await getWeekOverview(student.id, today, program);
@@ -349,8 +349,8 @@ export async function getTrainerWorkoutStats(trainerId) {
         completed: week.completed,
         due: week.dueSoFar,
         reason: missed
-          ? `${missed} missed workout${missed > 1 ? 's' : ''} this week`
-          : `Today's “${todayEntry.day.name}” not finished`,
+          ? `Bu hafta ${missed} antrenman kaçırıldı`
+          : `Bugünkü “${todayEntry.day.name}” tamamlanmadı`,
       });
     }
   }

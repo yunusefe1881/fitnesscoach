@@ -88,7 +88,7 @@ export class Repository {
   async update(id, patch) {
     const rows = this._read();
     const index = rows.findIndex((row) => row.id === id);
-    if (index === -1) throw new Error(`Record not found in ${this.table}`);
+    if (index === -1) throw new Error(`Kayıt bulunamadı: ${this.table}`);
     rows[index] = { ...rows[index], ...patch, id, updatedAt: new Date().toISOString() };
     this._write(rows);
     return rows[index];

@@ -40,11 +40,11 @@ import { formatDate } from '../../utils/date.js';
 import { formatWeight } from '../../utils/format.js';
 
 const TABS = [
-  { value: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { value: 'workouts', label: 'Workouts', icon: Dumbbell },
-  { value: 'nutrition', label: 'Nutrition', icon: Apple },
-  { value: 'progress', label: 'Progress', icon: LineChart },
-  { value: 'notes', label: 'Private notes', icon: StickyNote },
+  { value: 'overview', label: 'Genel bakış', icon: LayoutDashboard },
+  { value: 'workouts', label: 'Antrenmanlar', icon: Dumbbell },
+  { value: 'nutrition', label: 'Beslenme', icon: Apple },
+  { value: 'progress', label: 'Gelişim', icon: LineChart },
+  { value: 'notes', label: 'Özel notlar', icon: StickyNote },
 ];
 
 export default function StudentProfilePage() {
@@ -66,16 +66,16 @@ export default function StudentProfilePage() {
             <Card>
               <EmptyState
                 icon={Users}
-                title="Student not found"
-                description="This student does not exist or is not assigned to you."
-                action={<Link to="/trainer/students"><Button>Back to students</Button></Link>}
+                title="Öğrenci bulunamadı"
+                description="Bu öğrenci mevcut değil veya size atanmamış."
+                action={<Link to="/trainer/students"><Button>Öğrencilere dön</Button></Link>}
               />
             </Card>
           );
         }
         return (
           <>
-            <PageHeader backTo="/trainer/students" backLabel="All students" title="Student profile" />
+            <PageHeader backTo="/trainer/students" backLabel="Tüm öğrenciler" title="Öğrenci profili" />
 
             <Card className="profile-hero">
               <Avatar name={student.name} src={student.avatar} size={76} />
@@ -91,31 +91,31 @@ export default function StudentProfilePage() {
                 </div>
                 <div className="row wrap" style={{ gap: 8, marginTop: 4 }}>
                   <Link to={`/trainer/messages?with=${student.userId}`}>
-                    <Button size="sm" variant="secondary" icon={MessageSquare}>Message</Button>
+                    <Button size="sm" variant="secondary" icon={MessageSquare}>Mesaj gönder</Button>
                   </Link>
-                  <Button size="sm" variant="secondary" icon={Pencil} onClick={() => setEditing(true)}>Edit</Button>
+                  <Button size="sm" variant="secondary" icon={Pencil} onClick={() => setEditing(true)}>Düzenle</Button>
                   <select
                     className="select input-sm"
                     style={{ width: 130, height: 32 }}
                     value={student.status}
-                    aria-label="Change status"
+                    aria-label="Durumu değiştir"
                     onChange={async (e) => {
                       await setStudentStatus(student.id, e.target.value);
-                      toast.success(`Status changed to ${e.target.value}.`);
+                      toast.success(`Durum güncellendi: ${STUDENT_STATUSES.find((s) => s.value === e.target.value).label}.`);
                     }}
                   >
                     {STUDENT_STATUSES.map((s) => (
                       <option key={s.value} value={s.value}>{s.label}</option>
                     ))}
                   </select>
-                  <Button size="sm" variant="danger" icon={Trash2} onClick={() => setDeleting(true)}>Delete</Button>
+                  <Button size="sm" variant="danger" icon={Trash2} onClick={() => setDeleting(true)}>Sil</Button>
                 </div>
               </div>
               <div className="profile-hero__stats">
-                <div className="kv"><span className="kv__label">Age</span><span className="kv__value">{student.age ?? '—'}</span></div>
-                <div className="kv"><span className="kv__label">Height</span><span className="kv__value">{student.height ? `${student.height} cm` : '—'}</span></div>
-                <div className="kv"><span className="kv__label">Weight</span><span className="kv__value">{formatWeight(student.currentWeight)}</span></div>
-                <div className="kv"><span className="kv__label">Registered</span><span className="kv__value">{formatDate(student.joinedAt)}</span></div>
+                <div className="kv"><span className="kv__label">Yaş</span><span className="kv__value">{student.age ?? '—'}</span></div>
+                <div className="kv"><span className="kv__label">Boy</span><span className="kv__value">{student.height ? `${student.height} cm` : '—'}</span></div>
+                <div className="kv"><span className="kv__label">Kilo</span><span className="kv__value">{formatWeight(student.currentWeight)}</span></div>
+                <div className="kv"><span className="kv__label">Kayıt tarihi</span><span className="kv__value">{formatDate(student.joinedAt)}</span></div>
               </div>
             </Card>
 
@@ -136,13 +136,13 @@ export default function StudentProfilePage() {
             <StudentFormModal open={editing} onClose={() => setEditing(false)} student={student} />
             <ConfirmDialog
               open={deleting}
-              title={`Delete ${student.name}?`}
-              message="This permanently removes the student account together with all programs, nutrition plans, measurements, notes and messages."
-              confirmLabel="Delete student"
+              title={`${student.name} silinsin mi?`}
+              message="Öğrenci hesabı; tüm programlar, beslenme planları, ölçümler, notlar ve mesajlarla birlikte kalıcı olarak silinir."
+              confirmLabel="Öğrenciyi sil"
               onClose={() => setDeleting(false)}
               onConfirm={async () => {
                 await deleteStudent(student.id);
-                toast.success(`${student.name} was deleted.`);
+                toast.success(`${student.name} silindi.`);
                 navigate('/trainer/students');
               }}
             />

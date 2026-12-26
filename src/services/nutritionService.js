@@ -6,6 +6,7 @@ import { toNumberOrNull } from '../utils/validation.js';
 import { logActivity } from './activityService.js';
 
 const MACROS = ['calories', 'protein', 'carbs', 'fat'];
+const MACRO_LABELS = { calories: 'kalori', protein: 'protein', carbs: 'karbonhidrat', fat: 'yağ' };
 const categoryOrder = (key) => MEAL_CATEGORIES.findIndex((c) => c.key === key);
 
 export function sumMacros(items) {
@@ -49,17 +50,17 @@ export async function getActivePlan(studentId) {
 }
 
 export function validatePlan(plan) {
-  if (!plan.name?.trim()) throw new Error('Plan name is required.');
-  if (!plan.meals?.length) throw new Error('Add at least one meal.');
+  if (!plan.name?.trim()) throw new Error('Plan adı zorunludur.');
+  if (!plan.meals?.length) throw new Error('En az bir öğün ekleyin.');
   plan.meals.forEach((meal) => {
-    if (!MEAL_CATEGORIES.some((c) => c.key === meal.category)) throw new Error('Invalid meal category.');
-    if (!meal.items?.length) throw new Error('Every meal needs at least one food item.');
+    if (!MEAL_CATEGORIES.some((c) => c.key === meal.category)) throw new Error('Geçersiz öğün kategorisi.');
+    if (!meal.items?.length) throw new Error('Her öğünde en az bir besin olmalı.');
     meal.items.forEach((item) => {
-      if (!item.food?.trim()) throw new Error('Every food item needs a name.');
-      if (!item.quantity?.toString().trim()) throw new Error(`“${item.food}” needs a quantity.`);
+      if (!item.food?.trim()) throw new Error('Her besinin bir adı olmalı.');
+      if (!item.quantity?.toString().trim()) throw new Error(`“${item.food}” için miktar girin.`);
       MACROS.forEach((m) => {
         if (item[m] !== '' && item[m] != null && (Number.isNaN(Number(item[m])) || Number(item[m]) < 0)) {
-          throw new Error(`“${item.food}”: ${m} must be a positive number.`);
+          throw new Error(`“${item.food}”: ${MACRO_LABELS[m]} değeri negatif olmayan bir sayı olmalı.`);
         }
       });
     });
@@ -119,7 +120,7 @@ export async function savePlan(input) {
       trainerId: plan.trainerId,
       studentId: plan.studentId,
       type: 'nutrition_assigned',
-      text: `Nutrition plan “${plan.name}” assigned to ${user?.name}`,
+      text: `${user?.name} için beslenme planı atandı: “${plan.name}”`,
     });
   }
   return getPlan(plan.id);
@@ -165,14 +166,14 @@ export async function getDailyNutrition(studentId, date = todayISO()) {
 }
 
 export async function toggleMeal(studentId, mealId, date = todayISO()) {
-  if (date > todayISO()) throw new Error('You cannot log meals in the future.');
+  if (date > todayISO()) throw new Error('Gelecekteki öğünleri işaretleyemezsiniz.');
   const existing = await mealLogsRepo.findOne({ studentId, mealId, date });
   if (existing) {
     await mealLogsRepo.remove(existing.id);
     return false;
   }
   const meal = await mealsRepo.findById(mealId);
-  if (!meal) throw new Error('Meal not found.');
+  if (!meal) throw new Error('Öğün bulunamadı.');
   await mealLogsRepo.insert({ studentId, mealId, planId: meal.planId, date, completedAt: new Date().toISOString() });
   return true;
 }

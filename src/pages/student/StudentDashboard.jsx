@@ -35,60 +35,60 @@ export default function StudentDashboard() {
   const { user } = useAuth();
   const query = useQuery(() => load(user.id), [user.id]);
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const greeting = hour < 12 ? 'Günaydın' : hour < 18 ? 'İyi günler' : 'İyi akşamlar';
 
   return (
     <QueryBoundary query={query}>
       {(d) =>
         !d ? (
-          <EmptyState title="Student profile not found" description="Your account is not linked to a trainer yet." />
+          <EmptyState title="Öğrenci profili bulunamadı" description="Hesabınız henüz bir eğitmene bağlı değil." />
         ) : (
           <>
             <PageHeader
               title={`${greeting}, ${user.name.split(' ')[0]} 👋`}
-              description={d.workout.day ? `Today is ${d.workout.day.name} day. Let's get it done.` : 'Rest day today — recover well.'}
-              actions={<Link to="/student/workouts"><Button icon={Dumbbell}>Start workout</Button></Link>}
+              description={d.workout.day ? `Bugün ${d.workout.day.name} günü. Hadi başlayalım.` : 'Bugün dinlenme günü — iyi dinlenin.'}
+              actions={<Link to="/student/workouts"><Button icon={Dumbbell}>Antrenmana başla</Button></Link>}
             />
 
             <div className="grid grid-4">
               <StatCard
-                label="Weekly workouts"
+                label="Haftalık antrenman"
                 icon={CalendarRange}
                 value={`${d.week.completed}/${d.week.scheduled}`}
-                meta={`${d.week.percent}% of this week's plan`}
+                meta={`Bu haftanın planı: %${d.week.percent}`}
               />
               <StatCard
-                label="Current weight"
+                label="Mevcut kilo"
                 icon={Scale}
                 tone="info"
                 value={formatWeight(d.measurements.changes.weight?.last ?? d.student.currentWeight)}
                 meta={
                   d.measurements.changes.weight?.sincePrevious != null ? (
                     <span className="row" style={{ gap: 6 }}>
-                      <Delta value={d.measurements.changes.weight.sincePrevious} unit="kg" /> since last check-in
+                      <Delta value={d.measurements.changes.weight.sincePrevious} unit="kg" /> son ölçümden beri
                     </span>
                   ) : (
-                    'Log your first measurement'
+                    'İlk ölçümünüzü kaydedin'
                   )
                 }
               />
               <StatCard
-                label="Meals today"
+                label="Bugünkü öğünler"
                 icon={Apple}
                 tone="orange"
                 value={d.nutrition.plan ? `${d.nutrition.completedCount}/${d.nutrition.total}` : '—'}
-                meta={d.nutrition.plan ? `${Math.round(d.nutrition.consumed.calories)} kcal eaten` : 'No plan yet'}
+                meta={d.nutrition.plan ? `${Math.round(d.nutrition.consumed.calories)} kcal alındı` : 'Henüz plan yok'}
               />
-              <StatCard label="Unread messages" icon={MessageSquare} tone="warning" value={d.unreadCount} meta={d.unreadCount ? 'From your trainer' : 'All caught up'} />
+              <StatCard label="Okunmamış mesaj" icon={MessageSquare} tone="warning" value={d.unreadCount} meta={d.unreadCount ? 'Eğitmeninizden' : 'Tüm mesajlar okundu'} />
             </div>
 
             <div className="grid grid-main-side">
               <Card>
                 <CardHeader
-                  title="Today's workout"
+                  title="Bugünkü antrenman"
                   subtitle={formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}
                   icon={Dumbbell}
-                  action={<Link to="/student/workouts"><Button variant="ghost" size="sm">Open</Button></Link>}
+                  action={<Link to="/student/workouts"><Button variant="ghost" size="sm">Aç</Button></Link>}
                 />
                 <CardBody>
                   <WorkoutDay workout={d.workout} studentId={d.student.id} interactive />
@@ -97,17 +97,17 @@ export default function StudentDashboard() {
 
               <div className="stack" style={{ gap: 20 }}>
                 <Card>
-                  <CardHeader title="This week" icon={CalendarRange} action={<ProgressRing value={d.week.percent} size={52} stroke={6} />} />
+                  <CardHeader title="Bu hafta" icon={CalendarRange} action={<ProgressRing value={d.week.percent} size={52} stroke={6} />} />
                   <CardBody>
-                    {d.week.days.length ? <WeekStrip days={d.week.days} /> : <p className="muted text-sm">No program assigned yet.</p>}
+                    {d.week.days.length ? <WeekStrip days={d.week.days} /> : <p className="muted text-sm">Henüz program atanmadı.</p>}
                   </CardBody>
                 </Card>
 
                 <Card flush>
                   <CardHeader
-                    title="Messages from your trainer"
+                    title="Eğitmeninizden mesajlar"
                     icon={MessageSquare}
-                    action={<Link to="/student/messages"><Button variant="ghost" size="sm">Reply</Button></Link>}
+                    action={<Link to="/student/messages"><Button variant="ghost" size="sm">Yanıtla</Button></Link>}
                   />
                   <div className="card__body">
                     {d.recentMessages.length ? (
@@ -126,7 +126,7 @@ export default function StudentDashboard() {
                         ))}
                       </div>
                     ) : (
-                      <EmptyState icon={MessageSquare} compact title="No messages yet" />
+                      <EmptyState icon={MessageSquare} compact title="Henüz mesaj yok" />
                     )}
                   </div>
                 </Card>
@@ -136,9 +136,9 @@ export default function StudentDashboard() {
             <div className="grid grid-2">
               <Card>
                 <CardHeader
-                  title="Today's nutrition"
+                  title="Bugünkü beslenme"
                   icon={Apple}
-                  action={<Link to="/student/nutrition"><Button variant="ghost" size="sm">Details</Button></Link>}
+                  action={<Link to="/student/nutrition"><Button variant="ghost" size="sm">Ayrıntılar</Button></Link>}
                 />
                 <CardBody>
                   <DailyNutrition nutrition={d.nutrition} studentId={d.student.id} interactive compact />
@@ -146,10 +146,10 @@ export default function StudentDashboard() {
               </Card>
               <Card>
                 <CardHeader
-                  title="Recent progress"
-                  subtitle={d.measurements.latest ? `Last check-in ${formatDate(d.measurements.latest.date)}` : 'No check-ins yet'}
+                  title="Son gelişmeler"
+                  subtitle={d.measurements.latest ? `Son ölçüm: ${formatDate(d.measurements.latest.date)}` : 'Henüz ölçüm yok'}
                   icon={TrendingUp}
-                  action={<Link to="/student/progress"><Button variant="ghost" size="sm" icon={ArrowRight}>All</Button></Link>}
+                  action={<Link to="/student/progress"><Button variant="ghost" size="sm" icon={ArrowRight}>Tümü</Button></Link>}
                 />
                 <CardBody>
                   {d.measurementRows.length >= 2 ? (
@@ -168,9 +168,9 @@ export default function StudentDashboard() {
                     <EmptyState
                       icon={Scale}
                       compact
-                      title="Track your progress"
-                      description="Log measurements regularly to see your trend."
-                      action={<Link to="/student/progress"><Button size="sm">Log measurements</Button></Link>}
+                      title="Gelişiminizi takip edin"
+                      description="Değişimi görmek için düzenli olarak ölçüm kaydedin."
+                      action={<Link to="/student/progress"><Button size="sm">Ölçüm kaydet</Button></Link>}
                     />
                   )}
                 </CardBody>

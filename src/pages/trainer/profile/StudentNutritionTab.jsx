@@ -24,10 +24,10 @@ export function StudentNutritionTab({ student }) {
         <div className="stack" style={{ gap: 20 }}>
           <Card flush>
             <CardHeader
-              title="Nutrition plans"
-              subtitle="Only one plan can be active at a time"
+              title="Beslenme planları"
+              subtitle="Aynı anda yalnızca bir plan aktif olabilir"
               icon={Apple}
-              action={<Link to={`${base}/new`}><Button size="sm" icon={Plus}>New plan</Button></Link>}
+              action={<Link to={`${base}/new`}><Button size="sm" icon={Plus}>Yeni plan</Button></Link>}
             />
             <div className="card__body">
               {plans.length ? (
@@ -37,11 +37,11 @@ export function StudentNutritionTab({ student }) {
                       <div className="grow">
                         <div className="row" style={{ gap: 8 }}>
                           <span className="list-item__title">{p.name}</span>
-                          {p.isActive ? <Badge tone="success">Active</Badge> : <Badge>Inactive</Badge>}
+                          {p.isActive ? <Badge tone="success">Aktif</Badge> : <Badge>Pasif</Badge>}
                         </div>
                         <div className="list-item__meta">
-                          {p.meals.length} meals · {Math.round(p.totals.calories)} kcal planned
-                          {p.targetCalories ? ` (target ${p.targetCalories})` : ''} · updated {formatDate(p.updatedAt)}
+                          {p.meals.length} öğün · {Math.round(p.totals.calories)} kcal planlandı
+                          {p.targetCalories ? ` (hedef ${p.targetCalories})` : ''} · güncelleme: {formatDate(p.updatedAt)}
                         </div>
                       </div>
                       <div className="row" style={{ gap: 4 }}>
@@ -52,14 +52,14 @@ export function StudentNutritionTab({ student }) {
                             icon={Power}
                             onClick={async () => {
                               await activatePlan(p.id);
-                              toast.success(`“${p.name}” is now active.`);
+                              toast.success(`“${p.name}” artık aktif.`);
                             }}
                           >
-                            Activate
+                            Etkinleştir
                           </Button>
                         )}
-                        <Link to={`${base}/${p.id}`}><Button size="sm" variant="ghost" iconOnly icon={Pencil} aria-label="Edit" /></Link>
-                        <Button size="sm" variant="ghost" iconOnly icon={Trash2} aria-label="Delete" onClick={() => setDeleting(p)} />
+                        <Link to={`${base}/${p.id}`}><Button size="sm" variant="ghost" iconOnly icon={Pencil} aria-label="Düzenle" /></Link>
+                        <Button size="sm" variant="ghost" iconOnly icon={Trash2} aria-label="Sil" onClick={() => setDeleting(p)} />
                       </div>
                     </div>
                   ))}
@@ -68,9 +68,9 @@ export function StudentNutritionTab({ student }) {
                 <EmptyState
                   icon={Apple}
                   compact
-                  title="No nutrition plan yet"
-                  description="Create a meal plan with foods, quantities and macros."
-                  action={<Link to={`${base}/new`}><Button size="sm" icon={Plus}>Create plan</Button></Link>}
+                  title="Henüz beslenme planı yok"
+                  description="Besin, miktar ve makrolarla bir beslenme planı oluşturun."
+                  action={<Link to={`${base}/new`}><Button size="sm" icon={Plus}>Plan oluştur</Button></Link>}
                 />
               )}
             </div>
@@ -79,13 +79,13 @@ export function StudentNutritionTab({ student }) {
           {today.plan && (
             <div className="grid grid-main-side">
               <Card>
-                <CardHeader title="Today's meals" subtitle="What the student has marked as eaten today" icon={Utensils} />
+                <CardHeader title="Bugünkü öğünler" subtitle="Öğrencinin bugün yedi olarak işaretledikleri" icon={Utensils} />
                 <CardBody>
                   <DailyNutrition nutrition={today} />
                 </CardBody>
               </Card>
               <Card>
-                <CardHeader title="Daily plan totals" icon={Apple} />
+                <CardHeader title="Günlük plan toplamları" icon={Apple} />
                 <CardBody>
                   <MacroSummary totals={today.plan.totals} target={today.plan.targetCalories} />
                   {today.plan.notes && <p className="muted text-sm" style={{ marginTop: 16 }}>{today.plan.notes}</p>}
@@ -96,12 +96,12 @@ export function StudentNutritionTab({ student }) {
 
           <ConfirmDialog
             open={Boolean(deleting)}
-            title="Delete nutrition plan?"
-            message={deleting ? `“${deleting.name}” and its meal logs will be permanently deleted.` : ''}
+            title="Beslenme planı silinsin mi?"
+            message={deleting ? `“${deleting.name}” ve öğün kayıtları kalıcı olarak silinecek.` : ''}
             onClose={() => setDeleting(null)}
             onConfirm={async () => {
               await deletePlan(deleting.id);
-              toast.success('Nutrition plan deleted.');
+              toast.success('Beslenme planı silindi.');
             }}
           />
         </div>

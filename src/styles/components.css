@@ -1408,3 +1408,44 @@ button.week-day:hover {
 .delta--flat {
   color: var(--text-3);
 }
+
+/* Exercise library picker */
+.exercise-picker {
+  height: min(48vh, 440px);
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.exercise-picker__row {
+  display: flex;
+  align-items: center;
+  padding-right: var(--space-3);
+}
+.exercise-picker__row + .exercise-picker__row {
+  border-top: 1px solid var(--border);
+}
+.exercise-picker__row:hover {
+  background: var(--surface-2);
+}
+.exercise-picker__row > a {
+  flex-shrink: 0;
+}
+.exercise-picker__label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px var(--space-3);
+  cursor: pointer;
+}
+.exercise-picker__label input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+.exercise-picker__name {
+  display: block;
+  font-weight: 600;
+}

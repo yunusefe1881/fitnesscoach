@@ -30,7 +30,7 @@ export const localStorageDriver = {
       localStorage.setItem(PREFIX + 'table:' + table, JSON.stringify(rows));
     } catch (err) {
       // Most likely QuotaExceededError (e.g. very large profile photos).
-      throw new Error('Browser storage is full. Try using a smaller image or reset demo data.');
+      throw new Error('Tarayıcı depolama alanı dolu. Daha küçük bir görsel deneyin veya demo verilerini sıfırlayın.');
     }
   },
 

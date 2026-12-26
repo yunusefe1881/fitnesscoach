@@ -1,5 +1,6 @@
 import { measurementsRepo, studentsRepo, usersRepo } from '../data/repositories.js';
 import { MEASUREMENT_FIELDS } from '../constants.js';
+import { formatWeight } from '../utils/format.js';
 import { toNumberOrNull } from '../utils/validation.js';
 import { logActivity } from './activityService.js';
 
@@ -24,8 +25,8 @@ export async function getLatestMeasurement(studentId) {
 
 export async function addMeasurement(studentId, data, { loggedByStudent = false } = {}) {
   const row = normalize(data);
-  if (!row.date) throw new Error('Date is required.');
-  if (row.weight == null) throw new Error('Body weight is required.');
+  if (!row.date) throw new Error('Tarih zorunludur.');
+  if (row.weight == null) throw new Error('Kilo zorunludur.');
   const created = await measurementsRepo.insert({ studentId, ...row });
   if (loggedByStudent) {
     const student = await studentsRepo.findById(studentId);
@@ -34,7 +35,7 @@ export async function addMeasurement(studentId, data, { loggedByStudent = false 
       trainerId: student?.trainerId,
       studentId,
       type: 'measurement_added',
-      text: `${user?.name || 'A student'} logged new measurements (${row.weight} kg)`,
+      text: `${user?.name || 'Bir öğrenci'} yeni ölçüm kaydetti (${formatWeight(row.weight)})`,
     });
   }
   return created;
@@ -42,7 +43,7 @@ export async function addMeasurement(studentId, data, { loggedByStudent = false 
 
 export async function updateMeasurement(id, data) {
   const row = normalize(data);
-  if (row.weight == null) throw new Error('Body weight is required.');
+  if (row.weight == null) throw new Error('Kilo zorunludur.');
   return measurementsRepo.update(id, row);
 }
 

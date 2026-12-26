@@ -5,19 +5,20 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { Brand } from '../../components/layout/AppLayout.jsx';
 import { Avatar, Button, Segmented, TextInput } from '../../components/ui/index.js';
+import { ROLE_LABELS } from '../../constants.js';
 import { email, hasErrors, minLength, required, validate } from '../../utils/validation.js';
 
 const DEMO_ACCOUNTS = [
-  { role: 'trainer', name: 'Alex Morgan', email: 'trainer@fitcoach.app', label: 'Trainer · 6 students' },
-  { role: 'student', name: 'Emma Carter', email: 'emma@fitcoach.app', label: 'Student · Fat loss' },
-  { role: 'student', name: 'Daniel Reed', email: 'daniel@fitcoach.app', label: 'Student · Muscle gain' },
+  { role: 'trainer', name: 'Alex Morgan', email: 'trainer@fitcoach.app', label: 'Eğitmen · 6 öğrenci' },
+  { role: 'student', name: 'Emma Carter', email: 'emma@fitcoach.app', label: 'Öğrenci · Yağ yakma' },
+  { role: 'student', name: 'Daniel Reed', email: 'daniel@fitcoach.app', label: 'Öğrenci · Kas kazanma' },
 ];
 
 const FEATURES = [
-  { icon: ClipboardList, title: 'Program builder', text: 'Custom workout splits per student' },
-  { icon: Apple, title: 'Nutrition plans', text: 'Meals, foods and macros' },
-  { icon: LineChart, title: 'Progress charts', text: 'Weight, measurements, adherence' },
-  { icon: MessageSquare, title: 'Messaging', text: 'Chat with read receipts' },
+  { icon: ClipboardList, title: 'Program oluşturucu', text: 'Öğrenciye özel antrenman programları' },
+  { icon: Apple, title: 'Beslenme planları', text: 'Öğünler, besinler ve makrolar' },
+  { icon: LineChart, title: 'Gelişim grafikleri', text: 'Kilo, ölçüler, programa uyum' },
+  { icon: MessageSquare, title: 'Mesajlaşma', text: 'Okundu bilgili sohbet' },
 ];
 
 export default function LoginPage() {
@@ -42,10 +43,10 @@ export default function LoginPage() {
   const submit = async (e) => {
     e.preventDefault();
     const schema = {
-      email: [required('Email is required'), email()],
-      password: [required('Password is required'), minLength(6)],
+      email: [required('E-posta zorunludur'), email()],
+      password: [required('Şifre zorunludur'), minLength(6)],
     };
-    if (mode === 'register') schema.name = [required('Full name is required'), minLength(2)];
+    if (mode === 'register') schema.name = [required('Ad soyad zorunludur'), minLength(2)];
     const found = validate(values, schema);
     setErrors(found);
     if (hasErrors(found)) return;
@@ -53,7 +54,7 @@ export default function LoginPage() {
     setBusy(true);
     try {
       const u = mode === 'login' ? await login({ ...values, role }) : await register(values);
-      toast.success(mode === 'login' ? `Welcome back, ${u.name.split(' ')[0]}!` : 'Trainer account created.');
+      toast.success(mode === 'login' ? `Tekrar hoş geldiniz, ${u.name.split(' ')[0]}!` : 'Eğitmen hesabı oluşturuldu.');
       navigate(`/${u.role}`);
     } catch (err) {
       setFormError(err.message);
@@ -66,7 +67,7 @@ export default function LoginPage() {
     setBusy(true);
     try {
       const u = await login({ email: account.email, password: 'demo123', role: account.role });
-      toast.success(`Signed in as ${u.name}`);
+      toast.success(`${u.name} olarak giriş yapıldı`);
       navigate(`/${u.role}`);
     } catch (err) {
       toast.error(err);
@@ -81,11 +82,11 @@ export default function LoginPage() {
         <Brand />
         <div className="stack" style={{ gap: 20 }}>
           <h1>
-            Coach smarter. <br />
-            Track <em>every rep</em> of progress.
+            Daha akıllı koçluk. <br />
+            Gelişimin <em>her tekrarını</em> takip edin.
           </h1>
           <p className="muted" style={{ maxWidth: 480, fontSize: 16 }}>
-            One workspace for trainers and their students — programs, nutrition, measurements and messaging in sync.
+            Eğitmenler ve öğrencileri için tek çalışma alanı — programlar, beslenme, ölçümler ve mesajlaşma bir arada.
           </p>
         </div>
         <div className="auth__features">
@@ -107,9 +108,9 @@ export default function LoginPage() {
             <Brand />
           </div>
           <div>
-            <h2 style={{ fontSize: 26 }}>{mode === 'login' ? 'Sign in' : 'Create a trainer account'}</h2>
+            <h2 style={{ fontSize: 26 }}>{mode === 'login' ? 'Giriş yap' : 'Eğitmen hesabı oluştur'}</h2>
             <p className="muted" style={{ marginTop: 4 }}>
-              {mode === 'login' ? 'Choose your role and sign in to continue.' : 'Students are added by their trainer.'}
+              {mode === 'login' ? 'Devam etmek için rolünüzü seçip giriş yapın.' : 'Öğrenciler, eğitmenleri tarafından eklenir.'}
             </p>
           </div>
 
@@ -118,26 +119,26 @@ export default function LoginPage() {
               value={role}
               onChange={setRole}
               options={[
-                { value: 'trainer', label: 'Trainer', icon: Dumbbell },
-                { value: 'student', label: 'Student', icon: GraduationCap },
+                { value: 'trainer', label: 'Eğitmen', icon: Dumbbell },
+                { value: 'student', label: 'Öğrenci', icon: GraduationCap },
               ]}
             />
           )}
 
           {mode === 'register' && (
-            <TextInput label="Full name" value={values.name} onChange={set('name')} error={errors.name} placeholder="Jordan Smith" autoComplete="name" />
+            <TextInput label="Ad soyad" value={values.name} onChange={set('name')} error={errors.name} placeholder="Ahmet Yılmaz" autoComplete="name" />
           )}
           <TextInput
-            label="Email"
+            label="E-posta"
             type="email"
             value={values.email}
             onChange={set('email')}
             error={errors.email}
-            placeholder="you@example.com"
+            placeholder="siz@example.com"
             autoComplete="email"
           />
           <TextInput
-            label="Password"
+            label="Şifre"
             type="password"
             value={values.password}
             onChange={set('password')}
@@ -148,11 +149,11 @@ export default function LoginPage() {
           {formError && <div className="badge badge--danger badge--plain" style={{ height: 'auto', padding: '8px 12px', whiteSpace: 'normal' }}>{formError}</div>}
 
           <Button type="submit" block loading={busy} icon={mode === 'login' ? LogIn : UserPlus}>
-            {mode === 'login' ? `Sign in as ${role}` : 'Create account'}
+            {mode === 'login' ? `${ROLE_LABELS[role]} olarak giriş yap` : 'Hesap oluştur'}
           </Button>
 
           <p className="text-sm muted" style={{ textAlign: 'center' }}>
-            {mode === 'login' ? 'New trainer? ' : 'Already have an account? '}
+            {mode === 'login' ? 'Yeni eğitmen misiniz? ' : 'Zaten hesabınız var mı? '}
             <button
               type="button"
               className="text-accent"
@@ -163,16 +164,16 @@ export default function LoginPage() {
                 setFormError('');
               }}
             >
-              {mode === 'login' ? 'Create an account' : 'Sign in'}
+              {mode === 'login' ? 'Hesap oluşturun' : 'Giriş yapın'}
             </button>
           </p>
 
           {mode === 'login' && (
             <div className="demo-accounts">
               <div className="row-between">
-                <span className="text-sm" style={{ fontWeight: 600 }}>Demo accounts</span>
+                <span className="text-sm" style={{ fontWeight: 600 }}>Demo hesaplar</span>
                 <span className="text-xs subtle row" style={{ gap: 4 }}>
-                  <Mail size={12} /> password <Lock size={12} /> demo123
+                  <Mail size={12} /> şifre <Lock size={12} /> demo123
                 </span>
               </div>
               {DEMO_ACCOUNTS.map((account) => (

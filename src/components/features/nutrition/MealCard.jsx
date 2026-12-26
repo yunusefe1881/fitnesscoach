@@ -1,13 +1,14 @@
 import { Check, Clock } from 'lucide-react';
 import { mealCategoryLabel } from '../../../constants.js';
+import { formatNumber } from '../../../utils/format.js';
 
-const fmt = (v, unit = 'g') => (v == null ? '—' : `${Math.round(v * 10) / 10}${unit}`);
+const fmt = (v, unit = 'g') => (v == null ? '—' : `${formatNumber(v)} ${unit}`);
 
 export function MacroSummary({ totals, target }) {
   return (
     <div className="macro-row">
       <div className="macro">
-        <span className="macro__label">Calories</span>
+        <span className="macro__label">Kalori</span>
         <span className="macro__value">
           {Math.round(totals.calories)}
           {target ? <span className="subtle" style={{ fontWeight: 500 }}> / {target}</span> : null} kcal
@@ -18,11 +19,11 @@ export function MacroSummary({ totals, target }) {
         <span className="macro__value">{fmt(totals.protein)}</span>
       </div>
       <div className="macro">
-        <span className="macro__label">Carbs</span>
+        <span className="macro__label">Karbonhidrat</span>
         <span className="macro__value">{fmt(totals.carbs)}</span>
       </div>
       <div className="macro">
-        <span className="macro__label">Fat</span>
+        <span className="macro__label">Yağ</span>
         <span className="macro__value">{fmt(totals.fat)}</span>
       </div>
     </div>
@@ -40,7 +41,7 @@ export function MealCard({ meal, onToggle, disabled, collapsed = false }) {
             onClick={() => onToggle(meal.id)}
             disabled={disabled}
             aria-pressed={Boolean(meal.completed)}
-            aria-label={`Mark ${mealCategoryLabel(meal.category)} as ${meal.completed ? 'not eaten' : 'eaten'}`}
+            aria-label={`${mealCategoryLabel(meal.category)}: ${meal.completed ? 'yenmedi' : 'yendi'} olarak işaretle`}
           >
             <Check size={16} strokeWidth={3} />
           </button>
@@ -53,13 +54,13 @@ export function MealCard({ meal, onToggle, disabled, collapsed = false }) {
                 <Clock size={12} /> {meal.time} ·
               </>
             )}
-            {meal.items.length} items
+            {meal.items.length} besin
           </div>
         </div>
         <div style={{ textAlign: 'right' }}>
           <div className="nums" style={{ fontWeight: 650 }}>{Math.round(meal.totals.calories)} kcal</div>
           <div className="text-xs subtle nums">
-            P {fmt(meal.totals.protein)} · C {fmt(meal.totals.carbs)} · F {fmt(meal.totals.fat)}
+            P {fmt(meal.totals.protein)} · K {fmt(meal.totals.carbs)} · Y {fmt(meal.totals.fat)}
           </div>
         </div>
       </div>

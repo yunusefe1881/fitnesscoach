@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 
-export function PageHeader({ title, description, actions, backTo, backLabel = 'Back' }) {
+export function PageHeader({ title, description, actions, backTo, backLabel = 'Geri' }) {
   return (
     <div>
       {backTo && (

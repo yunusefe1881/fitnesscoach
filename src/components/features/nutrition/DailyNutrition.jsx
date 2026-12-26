@@ -15,8 +15,8 @@ export function DailyNutrition({ nutrition, studentId, interactive = false, comp
       <EmptyState
         icon={Apple}
         compact
-        title="No nutrition plan yet"
-        description={interactive ? 'Your trainer has not assigned a nutrition plan yet.' : 'Create a nutrition plan for this student.'}
+        title="Henüz beslenme planı yok"
+        description={interactive ? 'Eğitmeniniz henüz bir beslenme planı atamadı.' : 'Bu öğrenci için bir beslenme planı oluşturun.'}
       />
     );
   }
@@ -25,7 +25,7 @@ export function DailyNutrition({ nutrition, studentId, interactive = false, comp
     setBusy(true);
     try {
       const done = await toggleMeal(studentId, mealId, nutrition.date);
-      if (done && nutrition.completedCount + 1 === nutrition.total) toast.success('All meals completed today — nicely done!');
+      if (done && nutrition.completedCount + 1 === nutrition.total) toast.success('Günün tüm öğünleri tamamlandı — tebrikler!');
     } catch (err) {
       toast.error(err);
     } finally {
@@ -39,15 +39,15 @@ export function DailyNutrition({ nutrition, studentId, interactive = false, comp
       <div className="stack-sm">
         <div className="row-between">
           <span className="text-sm muted">
-            {nutrition.completedCount}/{nutrition.total} meals · {plan.name}
+            {nutrition.completedCount}/{nutrition.total} öğün · {plan.name}
           </span>
-          <span className="text-sm nums" style={{ fontWeight: 600 }}>{nutrition.percent}%</span>
+          <span className="text-sm nums" style={{ fontWeight: 600 }}>%{nutrition.percent}</span>
         </div>
-        <ProgressBar value={nutrition.percent} size="sm" tone="orange" label="Meals completed" />
+        <ProgressBar value={nutrition.percent} size="sm" tone="orange" label="Tamamlanan öğünler" />
       </div>
       {!compact && (
         <div className="note">
-          <div className="text-xs subtle" style={{ marginBottom: 6 }}>Eaten so far today</div>
+          <div className="text-xs subtle" style={{ marginBottom: 6 }}>Gün içinde tüketilen</div>
           <MacroSummary totals={nutrition.consumed} target={plan.targetCalories} />
         </div>
       )}

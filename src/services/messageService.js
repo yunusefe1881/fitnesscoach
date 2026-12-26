@@ -38,7 +38,7 @@ export async function getConversations(user) {
       };
     })
     .sort((a, b) => {
-      if (!a.lastMessage && !b.lastMessage) return a.contact.name.localeCompare(b.contact.name);
+      if (!a.lastMessage && !b.lastMessage) return a.contact.name.localeCompare(b.contact.name, 'tr');
       if (!a.lastMessage) return 1;
       if (!b.lastMessage) return -1;
       return b.lastMessage.createdAt.localeCompare(a.lastMessage.createdAt);
@@ -53,8 +53,8 @@ export async function getThread(userId, contactId) {
 
 export async function sendMessage(senderId, receiverId, content) {
   const text = (content || '').trim();
-  if (!text) throw new Error('Message cannot be empty.');
-  if (text.length > MAX_LENGTH) throw new Error(`Message is too long (max ${MAX_LENGTH} characters).`);
+  if (!text) throw new Error('Mesaj boş olamaz.');
+  if (text.length > MAX_LENGTH) throw new Error(`Mesaj çok uzun (en fazla ${MAX_LENGTH} karakter).`);
   return messagesRepo.insert({ senderId, receiverId, content: text, readAt: null });
 }
 
